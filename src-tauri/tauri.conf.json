@@ -1,0 +1,54 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Opti Taim",
+  "version": "0.1.0",
+  "identifier": "com.karmi.pcoptimizer",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Opti Taim",
+        "width": 1120,
+        "height": 720,
+        "minWidth": 800,
+        "minHeight": 520,
+        "center": true,
+        "resizable": true,
+        "decorations": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": true,
+    "targets": "all",
+    "resources": [
+      "bin/PresentMon.exe"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "requireSignedVersion": true,
+      "windows": {
+        "installMode": "passive"
+      },
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEYwNzY4RjYyNkI0REZDRDgKUldUWS9FMXJZbzkyOEFybGhLbjJLaXFTS2s5ZzhkVTRxRlRWbjIrOCt3UGs4VE9rRnFxOHd3OTAK",
+      "endpoints": [
+        "https://github.com/Mxtiuz-19/opti-taim/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}
