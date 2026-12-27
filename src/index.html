@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opti Taim</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="shell">
+    <!-- Barra superior de navegación -->
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="2" y="2" width="24" height="24" rx="7" fill="rgba(167,139,250,0.16)" stroke="#a78bfa"
+            stroke-width="1.6" />
+          <path d="M6.5 15.5H10l2.2-5 3.2 9 2.3-4h3.8" fill="none" stroke="#c4b5fd" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Opti Taim</span>
+      </div>
+
+      <nav class="topnav">
+        <button type="button" class="nav-btn active" data-view="dashboard">Resumen</button>
+        <button type="button" class="nav-btn" data-view="processes">Procesos</button>
+        <button type="button" class="nav-btn" data-view="startup">Inicio</button>
+        <button type="button" class="nav-btn" data-view="services">Servicios</button>
+        <button type="button" class="nav-btn" data-view="cleaner">Limpieza</button>
+        <button type="button" class="nav-btn" data-view="performance">Rendimiento</button>
+        <button type="button" class="nav-btn" data-view="games">Juegos</button>
+        <button type="button" class="nav-btn" data-view="settings">Ajustes</button>
+      </nav>
+
+      <div class="topbar-status">
+        <button type="button" id="topbar-live-pill" class="live-pill no-drag" title="Ir a Juegos">
+          <span class="live-dot"></span>
+          <span id="topbar-live-text">Listo</span>
+        </button>
+        <div class="win-controls">
+          <button type="button" id="win-min" class="win-btn win-btn-min" title="Minimizar">-</button>
+          <button type="button" id="win-max" class="win-btn win-btn-max" title="Maximizar">□</button>
+          <button type="button" id="win-close" class="win-btn win-btn-close" title="Ocultar en bandeja">x</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="main">
+      <!-- VISTA: Resumen -->
+      <section id="view-dashboard" class="view active">
+        <div class="hero-card">
+          <div class="hero-left">
+            <div class="ring-wrap">
+              <svg class="score-ring" viewBox="0 0 100 100">
+                <circle class="ring-bg" cx="50" cy="50" r="42" />
+                <circle id="hero-ring-fill" class="ring-fill" cx="50" cy="50" r="42" />
+              </svg>
+              <div class="ring-center">
+                <span id="hero-score">--</span>
+                <small>OPTIMIZADO</small>
+              </div>
+            </div>
+
+            <div class="hero-text">
+              <h2 id="hero-title">Analizando rendimiento</h2>
+              <p id="hero-subtitle">3 optimizaciones disponibles: elige la que mejor se adapte a ti.</p>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" id="btn-go-processes" class="btn btn-ghost">Ver procesos</button>
+            <button type="button" id="btn-quick-scan" class="btn btn-white">Optimizar</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">CPU</div>
+            <div class="stat-value"><span id="cpu-percent">0</span><small>%</small></div>
+            <div class="chart-wrap">
+              <canvas id="cpu-chart" class="mini-chart"></canvas>
+            </div>
+            <div id="cpu-meta" class="stat-meta">Cargando hilos...</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">RAM</div>
+            <div class="stat-value"><span id="ram-percent">0</span><small>%</small></div>
+            <div class="chart-wrap">
+              <canvas id="ram-chart" class="mini-chart"></canvas>
+            </div>
+            <div id="ram-detail" class="stat-meta">0.0 GB / 0.0 GB</div>
+          </div>
+
+          <div class="stat-card disk-card">
+            <div class="disk-top">
+              <div>
+                <div class="stat-label">DISCO</div>
+                <div class="stat-value"><span id="disk-percent">0</span><small>%</small></div>
+              </div>
+              <svg class="disk-ring" viewBox="0 0 64 64">
+                <circle class="disk-ring-bg" cx="32" cy="32" r="25" />
+                <circle id="disk-ring-fill" class="disk-ring-fill" cx="32" cy="32" r="25" />
+              </svg>
+            </div>
+            <div id="disk-detail" class="stat-meta">0 GB libres</div>
+          </div>
+        </div>
+
+        <div class="specs-strip">
+          <div class="spec-item">
+            <span class="spec-label">Procesador</span>
+            <span id="spec-cpu" class="spec-val">Detectando...</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Memoria total</span>
+            <span id="spec-ram" class="spec-val">-- GB</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Sistema</span>
+            <span id="spec-os" class="spec-val">Windows</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Encendido</span>
+            <span id="spec-uptime" class="spec-val">--</span>
+          </div>
+        </div>
+
+        <div class="bottom-grid">
+          <div class="info-card">
+            <span class="info-label">Modo eficiencia</span>
+            <h3>Control inteligente de procesos</h3>
+            <p>Reduce la prioridad de apps en segundo plano a Baja (Idle) para evitar tirones.</p>
+          </div>
+          <div class="info-card">
+            <span class="info-label">Todo bajo control</span>
+            <h3>Opciones seleccionables</h3>
+            <p>Nada se aplica sin que lo elijas en el panel de Recomendadas y Extras.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: Procesos -->
+      <section id="view-processes" class="view">
+        <div class="card table-card">
+          <div class="table-header">
+            <div>
+              <h3>Detalles de procesos</h3>
+              <span id="proc-status" class="card-meta">Actualizando en tiempo real...</span>
+            </div>
+            <input id="proc-search" type="text" class="search-input" placeholder="Buscar programa..." />
+          </div>
+
+          <div class="table-wrap">
+            <table class="proc-table">
+              <thead>
+                <tr>
+                  <th>Programa</th>
+                  <th>PID</th>
+                  <th>RAM</th>
+                  <th>CPU</th>
+                  <th>Prioridad</th>
+                  <th>Eficiencia</th>
+                </tr>
+              </thead>
+              <tbody id="proc-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: Inicio (Startup Manager) -->
+      <section id="view-startup" class="view">
+        <div class="card full-width">
+          <div class="startup-header">
+            <div>
+              <span class="eyebrow">ARRANQUE DE WINDOWS</span>
+              <h3>Programas al inicio</h3>
+              <p class="muted">Desactiva apps innecesarias para que Windows encienda más rápido. No se desinstala nada.
+              </p>
+            </div>
+            <button type="button" id="btn-refresh-startup" class="btn btn-ghost">Actualizar</button>
+          </div>
+
+          <div id="startup-list" class="startup-list">
+            <p class="muted">Pulsa "Actualizar" o entra a esta pestaña para cargar los programas.</p>
+          </div>
+          <p id="startup-status" class="status-msg"></p>
+        </div>
+      </section>
+      <section id="view-services" class="view">
+        <div class="card table-card">
+          <div class="table-header">
+            <div>
+              <span class="eyebrow">SISTEMA · CONTROL</span>
+              <h3>Servicios de Windows</h3>
+              <span id="svc-status" class="card-meta">Entra a esta pestaña o pulsa Actualizar.</span>
+            </div>
+            <div class="svc-tools">
+              <div class="svc-filters">
+                <button type="button" class="svc-pill active" data-filter="all">Todos</button>
+                <button type="button" class="svc-pill" data-filter="Running">En ejecución</button>
+                <button type="button" class="svc-pill" data-filter="Stopped">Detenidos</button>
+              </div>
+              <input id="svc-search" type="text" class="search-input" placeholder="Buscar servicio..." />
+              <button type="button" id="btn-refresh-svc" class="btn btn-ghost">Actualizar</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="proc-table">
+              <thead>
+                <tr>
+                  <th>Servicio</th>
+                  <th>Estado</th>
+                  <th>Tipo de inicio</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="svc-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: Limpieza -->
+      <section id="view-cleaner" class="view">
+        <div class="perf-grid">
+          <div class="card full-width">
+            <div class="table-header" style="margin-bottom: 12px;">
+              <div>
+                <span class="eyebrow">SISTEMA · SEGURO</span>
+                <h3>Limpieza profunda de Windows</h3>
+                <p id="deep-scan-summary" class="muted" style="margin-bottom: 0;">
+                  Pulsa "Escanear" para calcular cuántos MB puedes liberar antes de borrar.
+                </p>
+              </div>
+              <button type="button" id="btn-deep-scan" class="btn btn-ghost">Escanear</button>
+            </div>
+
+            <div class="toggle-grid-2">
+              <label class="option-row">
+                <input type="checkbox" id="cl-user-temp" checked />
+                <div>
+                  <strong>Temporales de usuario (%TEMP%)</strong>
+                  <span id="sz-user-temp" class="option-desc">-- MB</span>
+                </div>
+              </label>
+
+              <label class="option-row">
+                <input type="checkbox" id="cl-win-temp" checked />
+                <div>
+                  <strong>Temporales de Windows</strong>
+                  <span id="sz-win-temp" class="option-desc">-- MB</span>
+                </div>
+              </label>
+
+              <label class="option-row">
+                <input type="checkbox" id="cl-prefetch" />
+                <div>
+                  <strong>Prefetch</strong>
+                  <span id="sz-prefetch" class="option-desc">-- MB</span>
+                </div>
+              </label>
+
+              <label class="option-row">
+                <input type="checkbox" id="cl-win-update" />
+                <div>
+                  <strong>Caché de Windows Update</strong>
+                  <span id="sz-win-update" class="option-desc">-- MB</span>
+                </div>
+              </label>
+
+              <label class="option-row">
+                <input type="checkbox" id="cl-win-logs" />
+                <div>
+                  <strong>Logs seguros de Windows (CBS / Panther)</strong>
+                  <span id="sz-win-logs" class="option-desc">-- MB</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="btn-deep-clean" class="btn btn-white">Limpiar seleccionadas</button>
+            </div>
+            <p id="deep-clean-status" class="status-msg"></p>
+          </div>
+
+          <div class="card full-width">
+            <span class="eyebrow">NAVEGADORES</span>
+            <h3>Limpiar caché web</h3>
+            <p class="muted">
+              Solo borra caché temporal (Cache, Code Cache, GPUCache). <strong>Aviso:</strong> cerrará los navegadores
+              marcados.
+            </p>
+
+            <div class="browser-grid">
+              <label class="option-row"><input type="checkbox" class="br-check" value="chrome" />
+                <div><strong>Chrome</strong></div>
+              </label>
+              <label class="option-row"><input type="checkbox" class="br-check" value="brave" />
+                <div><strong>Brave</strong></div>
+              </label>
+              <label class="option-row"><input type="checkbox" class="br-check" value="edge" />
+                <div><strong>Edge</strong></div>
+              </label>
+              <label class="option-row"><input type="checkbox" class="br-check" value="firefox" />
+                <div><strong>Firefox</strong></div>
+              </label>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="btn-clean-browsers" class="btn btn-white">Limpiar caché seleccionada</button>
+            </div>
+            <p id="browser-status" class="status-msg"></p>
+          </div>
+          <div class="card full-width">
+            <div class="table-header" style="margin-bottom: 12px;">
+              <div>
+                <span class="eyebrow">EXTRAS · MB REALES</span>
+                <h3>Shaders, miniaturas y Papelera</h3>
+                <p id="extra-scan-summary" class="muted" style="margin-bottom: 0;">
+                  Pulsa "Escanear extras" para ver el espacio real antes de limpiar.
+                </p>
+              </div>
+              <button type="button" id="btn-extra-scan" class="btn btn-ghost">Escanear extras</button>
+            </div>
+
+            <div class="toggle-grid-2">
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Caché de Shaders (DirectX / NVIDIA / AMD)</strong>
+                  <span id="sz-shaders">-- MB</span>
+                </div>
+                <input type="checkbox" id="chk-extra-shaders" />
+                <span class="switch"></span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Miniaturas de Windows (thumbcache)</strong>
+                  <span id="sz-thumbnails">-- MB</span>
+                </div>
+                <input type="checkbox" id="chk-extra-thumbs" />
+                <span class="switch"></span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Papelera de reciclaje</strong>
+                  <span id="sz-recycle">-- MB</span>
+                </div>
+                <input type="checkbox" id="chk-extra-recycle" />
+                <span class="switch"></span>
+              </label>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="btn-extra-clean" class="btn btn-white">Limpiar extras seleccionados</button>
+            </div>
+            <p id="extra-clean-status" class="status-msg"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: Rendimiento -->
+      <section id="view-performance" class="view">
+        <div class="perf-grid">
+          <!-- 1. Full width: Punto de restauración -->
+          <div class="card full-width">
+            <span class="eyebrow">SEGURIDAD</span>
+            <h3>Punto de restauración (obligatorio)</h3>
+            <p class="muted">Crea un respaldo de Windows antes de aplicar cambios en servicios o Registro.</p>
+            <div class="restore-bar">
+              <input type="text" id="restore-point-name" class="dark-input"
+                placeholder="Nombre del respaldo (ej. Antes de optimizar)" />
+              <button type="button" id="btn-create-restore" class="btn btn-white">Crear punto de restauración</button>
+            </div>
+            <p id="restore-status" class="status-msg"></p>
+          </div>
+
+          <!-- 2. Full width: Modo Gaming -->
+          <div class="card full-width">
+            <span class="eyebrow">GAMING · REVERSIBLE</span>
+            <h3>Modo Gaming</h3>
+            <p class="muted">Aplica solo las optimizaciones auditadas que elijas. Requiere ejecutar como administrador.
+            </p>
+
+            <div class="toggle-grid-2">
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Prioridad para juegos (Game DVR Off)</strong>
+                  <span>Desactiva Game DVR y da prioridad alta en Multimedia SystemProfile.</span>
+                </div>
+                <input type="checkbox" id="chk-game-dvr" checked />
+                <span class="switch"></span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Baja latencia de CPU y red</strong>
+                  <span>Ajusta SystemResponsiveness = 10 y NetworkThrottlingIndex al máximo.</span>
+                </div>
+                <input type="checkbox" id="chk-low-latency" checked />
+                <span class="switch"></span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Desactivar 7 servicios seguros</strong>
+                  <span>SysMain, DiagTrack, wisvc, Fax, WerSvc, icssvc y Wecsvc (mantiene Bluetooth).</span>
+                </div>
+                <input type="checkbox" id="chk-safe-services" />
+                <span class="switch"></span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Desactivar impresión (Opcional)</strong>
+                  <span>Solo márcala si no usas impresora en esta PC (Spooler / PrintNotify).</span>
+                </div>
+                <input type="checkbox" id="chk-disable-print" />
+                <span class="switch"></span>
+              </label>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="btn-apply-tournament" class="btn btn-white">Aplicar seleccionadas</button>
+              <button type="button" id="btn-restore-tournament" class="btn btn-ghost">Restaurar valores</button>
+            </div>
+            <p id="tournament-status" class="status-msg"></p>
+          </div>
+
+          <!-- Optimizaciones extra (Seguras) -->
+          <div class="card full-width">
+            <span class="eyebrow">GAMING · EXTRAS SEGUROS</span>
+            <h3>Estabilidad y fondo de Windows</h3>
+            <p class="muted">Ajustes adicionales seguros y 100% reversibles. No desactivan antivirus ni seguridad.</p>
+
+            <div class="toggle-grid-2">
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Apps UWP en segundo plano Off</strong>
+                  <span>Evita que apps de Windows consuman RAM y red mientras juegas.</span>
+                </div>
+                <input type="checkbox" id="chk-ext-bg-apps" checked />
+                <span class="switch"></span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Desactivar Power Throttling</strong>
+                  <span>Mantiene la frecuencia del CPU estable en PCs de escritorio.</span>
+                </div>
+                <input type="checkbox" id="chk-ext-power-throttle" />
+                <span class="switch"></span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Desactivar transparencias</strong>
+                  <span>Reduce carga del compositor DWM al hacer Alt-Tab.</span>
+                </div>
+                <input type="checkbox" id="chk-ext-transparency" checked />
+                <span class="switch"></span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Limitar escaneo Defender (30% CPU)</strong>
+                  <span>Evita bajones de FPS por análisis programados sin apagar la protección.</span>
+                </div>
+                <input type="checkbox" id="chk-ext-defender-cap" checked />
+                <span class="switch"></span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Desactivar Pantalla Completa (FSO)</strong>
+                  <span>Útil si un juego rinde mejor en pantalla completa exclusiva.</span>
+                </div>
+                <input type="checkbox" id="chk-ext-fso" />
+                <span class="switch"></span>
+              </label>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="btn-apply-extra-gaming" class="btn btn-white">Aplicar seleccionadas</button>
+              <button type="button" id="btn-restore-extra-gaming" class="btn btn-ghost">Restaurar valores</button>
+            </div>
+            <p id="extra-gaming-status" class="status-msg"></p>
+          </div>
+
+          <!-- 3A. Ultra Lite (Seguro) -->
+          <div class="card">
+            <span class="eyebrow">SISTEMA · PRIVACIDAD Y RAM</span>
+            <h3>Ultra Lite (Seguro)</h3>
+            <p class="muted">Ajusta SvcHost a tu RAM real, reduce telemetría y desactiva publicidad de Windows.</p>
+
+            <div class="toggle-stack">
+              <label class="toggle-row">
+                <span>Abrir Explorador en "Este equipo"</span>
+                <input type="checkbox" id="chk-explorer-pc" checked />
+                <span class="switch"></span>
+              </label>
+
+              <label class="toggle-row">
+                <span>Limpiar historial de archivos recientes</span>
+                <input type="checkbox" id="chk-clear-recent" />
+                <span class="switch"></span>
+              </label>
+            </div>
+
+            <div class="btn-grid-2">
+              <button type="button" id="btn-apply-privacy" class="btn btn-white">Aplicar privacidad</button>
+              <button type="button" id="btn-restore-privacy" class="btn btn-ghost">Restaurar privacidad</button>
+              <button type="button" id="btn-apply-svchost" class="btn btn-white">Ajustar SvcHost (RAM)</button>
+              <button type="button" id="btn-restore-svchost" class="btn btn-ghost">Restaurar SvcHost</button>
+            </div>
+            <p id="privacy-status" class="status-msg"></p>
+          </div>
+
+          <!-- 3B. Fluidez y Tirones (MPO / HAGS) -->
+          <div class="card">
+            <span class="eyebrow">PANTALLA · GPU</span>
+            <h3>Fluidez y Tirones (MPO / HAGS)</h3>
+            <p class="muted">Desactiva MPO para evitar tirones con juegos/Discord y activa la programación por hardware.
+            </p>
+
+            <div class="toggle-stack">
+              <label class="toggle-row">
+                <span>Desactivar MPO (evita tirones y parpadeos)</span>
+                <input type="checkbox" id="chk-disable-mpo" checked />
+                <span class="switch"></span>
+              </label>
+
+              <label class="toggle-row">
+                <span>Activar HAGS (programación de GPU por hardware)</span>
+                <input type="checkbox" id="chk-enable-hags" checked />
+                <span class="switch"></span>
+              </label>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="btn-apply-mpo-hags" class="btn btn-white">Aplicar cambios</button>
+              <button type="button" id="btn-restore-mpo-hags" class="btn btn-ghost">Restaurar</button>
+            </div>
+            <p id="mpo-hags-status" class="status-msg"></p>
+          </div>
+
+          <!-- 4A. Mejora de Internet -->
+          <div class="card">
+            <span class="eyebrow">RED · BAJA LATENCIA</span>
+            <h3>Mejora de Internet</h3>
+            <p class="muted">Prioriza DNS y, opcionalmente, aplica QoS DSCP 46 a Fortnite (UDP).</p>
+
+            <div class="toggle-stack">
+              <label class="toggle-row">
+                <span>Incluir prioridad QoS para juegos (UDP)</span>
+                <input type="checkbox" id="chk-qos-fortnite" />
+                <span class="switch"></span>
+              </label>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="btn-apply-net" class="btn btn-white">Optimizar red</button>
+              <button type="button" id="btn-restore-net" class="btn btn-ghost">Restaurar red</button>
+            </div>
+            <p id="net-status" class="status-msg"></p>
+          </div>
+
+          <!-- 4B. Input Lag y Respuesta -->
+          <div class="card">
+            <span class="eyebrow">PERIFÉRICOS · 0 DELAY</span>
+            <h3>Input Lag y Respuesta</h3>
+            <p class="muted">Optimiza respuesta del teclado, latencia de monitor (DXGKrnl) y evita suspensión USB.</p>
+
+            <div class="toggle-stack">
+              <label class="toggle-row">
+                <span>Desactivar aceleración del mouse</span>
+                <input type="checkbox" id="chk-mouse-accel" checked />
+                <span class="switch"></span>
+              </label>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="btn-apply-lag" class="btn btn-white">Aplicar 0 Delay</button>
+              <button type="button" id="btn-restore-lag" class="btn btn-ghost">Restaurar</button>
+            </div>
+            <p id="lag-status" class="status-msg"></p>
+          </div>
+
+          <!-- Test de Ping y DNS rápido -->
+          <div class="card full-width">
+            <div class="table-header" style="margin-bottom: 12px;">
+              <div>
+                <span class="eyebrow">RED · DNS EN VIVO</span>
+                <h3>Test de Ping y DNS rápido</h3>
+                <p class="muted" style="margin-bottom: 0;">Mide tu latencia real y aplica el DNS más rápido en un clic.
+                </p>
+              </div>
+              <button type="button" id="btn-test-dns" class="btn btn-ghost">Medir ping</button>
+            </div>
+
+            <div id="dns-results" class="dns-grid">
+              <div class="dns-card" data-dns="cloudflare">
+                <strong>Cloudflare</strong>
+                <span class="dns-ip">1.1.1.1</span>
+                <span id="ping-cloudflare" class="dns-ms">-- ms</span>
+              </div>
+              <div class="dns-card" data-dns="google">
+                <strong>Google DNS</strong>
+                <span class="dns-ip">8.8.8.8</span>
+                <span id="ping-google" class="dns-ms">-- ms</span>
+              </div>
+              <div class="dns-card" data-dns="quad9">
+                <strong>Quad9</strong>
+                <span class="dns-ip">9.9.9.9</span>
+                <span id="ping-quad9" class="dns-ms">-- ms</span>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="btn-apply-fastest-dns" class="btn btn-white" disabled>Aplicar más
+                rápido</button>
+              <button type="button" class="btn btn-ghost" data-set-dns="cloudflare">Cloudflare</button>
+              <button type="button" class="btn btn-ghost" data-set-dns="google">Google</button>
+              <button type="button" class="btn btn-ghost" data-set-dns="quad9">Quad9</button>
+              <button type="button" class="btn btn-ghost" data-set-dns="dhcp">Automático (DHCP)</button>
+            </div>
+            <p id="dns-status" class="status-msg"></p>
+          </div>
+
+          <!-- 5. Full width: Optimizaciones por gráfica (GPU) -->
+          <div class="card full-width">
+            <span class="eyebrow">AVANZADO · HARDWARE</span>
+            <h3>Optimizaciones por gráfica (GPU)</h3>
+            <p class="muted">Elige únicamente el botón que coincida con la tarjeta gráfica de tu PC.</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost" data-gpu="intel">Optimizar Intel HD / UHD</button>
+              <button type="button" class="btn btn-ghost" data-gpu="nvidia">Optimizar NVIDIA (DPC)</button>
+              <button type="button" class="btn btn-ghost" data-gpu="amd">Optimizar AMD (Boost)</button>
+            </div>
+            <p id="gpu-status" class="status-msg"></p>
+          </div>
+
+          <!-- 6A. Plan de energía -->
+          <div class="card">
+            <span class="eyebrow">ENERGÍA</span>
+            <h3>Plan de energía de Windows</h3>
+            <p class="muted" id="power-plan-status">Plan activo: —</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost" data-power="balanced">Equilibrado</button>
+              <button type="button" class="btn btn-ghost" data-power="high">Alto rendimiento</button>
+              <button type="button" class="btn btn-danger" data-power="extreme">Rendimiento extremo</button>
+            </div>
+          </div>
+
+          <!-- 6B. Efectos visuales -->
+          <div class="card">
+            <span class="eyebrow">INTERFAZ DE WINDOWS</span>
+            <h3>Efectos visuales</h3>
+            <p class="muted">El modo Equilibrado quita animaciones pero mantiene las fuentes nítidas.</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost" data-visual="performance">Mejor rendimiento</button>
+              <button type="button" class="btn btn-ghost" data-visual="balanced">Equilibrado</button>
+              <button type="button" class="btn btn-ghost" data-visual="appearance">Mejor apariencia</button>
+            </div>
+          </div>
+
+          <!-- 7A. Menús y apagado rápido -->
+          <div class="card">
+            <span class="eyebrow">AGILIDAD</span>
+            <h3>Menús y apagado rápido</h3>
+            <p class="muted">Elimina el retraso de los menús (MenuShowDelay = 0) y acelera el cierre de apps al apagar.
+            </p>
+            <div class="btn-row">
+              <button type="button" id="btn-fast-response" class="btn btn-ghost">Activar respuesta rápida</button>
+            </div>
+          </div>
+
+          <!-- 7B. Reinicio seguro -->
+          <div class="card">
+            <span class="eyebrow">SISTEMA</span>
+            <h3>Reinicio seguro</h3>
+            <p class="muted">Aplica cambios pendientes de servicios o energía con cuenta regresiva de 10s cancelable.
+            </p>
+            <div class="btn-row">
+              <button type="button" id="btn-restart-pc" class="btn btn-danger">Reiniciar PC</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-games" class="view">
+        <div class="games-header">
+          <span class="eyebrow">GAMING · AUTOMÁTICO</span>
+          <h2>Auto-prioridad al jugar</h2>
+          <p class="muted">Detecta juegos activos, sube su prioridad a Alta y manda apps pesadas de fondo a Eficiencia.
+            Todo se restaura al cerrar el juego.</p>
+        </div>
+
+        <div class="card games-main-card">
+          <div class="games-toggles">
+            <label class="toggle-row">
+              <div class="toggle-text">
+                <strong>Activar detección automática</strong>
+                <span>Revisa cada 6 segundos sin consumir CPU mientras juegas.</span>
+              </div>
+              <input type="checkbox" id="chk-auto-game-boost" />
+              <span class="switch"></span>
+            </label>
+
+            <label class="toggle-row">
+              <div class="toggle-text">
+                <strong>Apps pesadas en modo Eficiencia</strong>
+                <span>Baja la prioridad de navegadores, Discord y Spotify solo mientras el juego esté abierto.</span>
+              </div>
+              <input type="checkbox" id="chk-game-boost-eco" checked />
+              <span class="switch"></span>
+            </label>
+
+            <label class="toggle-row">
+              <div class="toggle-text">
+                <strong>Plan automático al jugar (Opcional)</strong>
+                <span>Cambia a Alto rendimiento al abrir un juego y vuelve a Equilibrado al cerrarlo.</span>
+              </div>
+              <input type="checkbox" id="chk-game-boost-power" />
+              <span class="switch"></span>
+            </label>
+          </div>
+
+          <div class="games-footer">
+            <p id="game-boost-status" class="status-msg games-status">Esperando que actives la detección...</p>
+            <button type="button" id="btn-restore-game-boost" class="btn btn-ghost">Restaurar prioridades ahora</button>
+          </div>
+        </div>
+
+        <div class="games-grid">
+          <div class="card games-list-card">
+            <span class="eyebrow">COMPATIBLES</span>
+            <h3>Juegos detectados</h3>
+            <div class="tag-list">
+              <span class="tag-pill">Fortnite</span>
+              <span class="tag-pill">Valorant</span>
+              <span class="tag-pill">CS2</span>
+              <span class="tag-pill">Roblox</span>
+              <span class="tag-pill">Apex Legends</span>
+              <span class="tag-pill">GTA V</span>
+              <span class="tag-pill">League of Legends</span>
+              <span class="tag-pill">Overwatch</span>
+              <span class="tag-pill">Blood Strike</span>
+            </div>
+            <div class="custom-game-row" style="margin-top: 10px; padding-top: 0; border-top: none;">
+              <input type="text" id="custom-game-input" class="custom-game-input" placeholder="Ej: bloodstrike.exe" />
+              <button type="button" id="btn-add-custom-game" class="btn btn-ghost">Agregar</button>
+            </div>
+            <div id="custom-games-list" class="tag-list"></div>
+          </div>
+
+          <div class="card games-list-card">
+            <span class="eyebrow">SEGUNDO PLANO</span>
+            <h3>Apps que pasan a Eficiencia</h3>
+            <div class="tag-list">
+              <span class="tag-pill tag-pill-subtle">Chrome</span>
+              <span class="tag-pill tag-pill-subtle">Brave</span>
+              <span class="tag-pill tag-pill-subtle">Edge</span>
+              <span class="tag-pill tag-pill-subtle">Firefox</span>
+              <span class="tag-pill tag-pill-subtle">Opera</span>
+              <span class="tag-pill tag-pill-subtle">Discord</span>
+              <span class="tag-pill tag-pill-subtle">Spotify</span>
+            </div>
+          </div>
+
+          <div class="card settings-card">
+            <span class="eyebrow">PROTECCIÓN</span>
+            <h3>Lista blanca </h3>
+            <p class="muted">Estos procesos nunca bajarán a modo Eficiencia (Consumo bajo) <br> ni se recortará su RAM.
+            </p>
+            <div class="custom-game-row" style="margin-top: 10px; padding-top: 0; border-top: none;">
+              <input type="text" id="whitelist-input" class="custom-game-input" placeholder="Ej: obs64.exe o discord" />
+              <button type="button" id="btn-add-whitelist" class="btn btn-ghost">Agregar</button>
+            </div>
+            <div id="whitelist-tags" class="tag-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: Ajustes -->
+      <section id="view-settings" class="view">
+        <div class="settings-head">
+          <span class="eyebrow">CONFIGURACIÓN</span>
+          <h2>Ajustes de Opti Taim</h2>
+          <p class="muted" style="margin: 0;">Personaliza temas, el mini monitor flotante, procesos protegidos y
+            seguridad del sistema.</p>
+        </div>
+
+        <!-- Temas -->
+        <div class="card settings-card">
+          <span class="eyebrow">APARIENCIA</span>
+          <h3>Temas de interfaz</h3>
+          <div class="theme-grid">
+            <button type="button" class="theme-chip active" data-theme="obsidian">
+              <span class="theme-dot" style="background: #a78bfa;"></span>
+              Obsidian
+            </button>
+            <button type="button" class="theme-chip" data-theme="cyber">
+              <span class="theme-dot" style="background: #22d3ee;"></span>
+              Cyber
+            </button>
+            <button type="button" class="theme-chip" data-theme="emerald">
+              <span class="theme-dot" style="background: #34d399;"></span>
+              Esmeralda
+            </button>
+            <button type="button" class="theme-chip" data-theme="minimal">
+              <span class="theme-dot" style="background: #e2e8f0;"></span>
+              Minimal
+            </button>
+          </div>
+        </div>
+
+        <!-- HUD Studio -->
+        <div class="card settings-card">
+          <span class="eyebrow">MINI MONITOR</span>
+          <h3>HUD Studio</h3>
+          <p class="muted">Configura cómo se ve el mini monitor flotante en tiempo real.</p>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <strong>Mini monitor flotante (HUD)</strong>
+              <span>Muestra CPU, RAM, Ping, FPS y botón Boost siempre encima de la pantalla.</span>
+            </div>
+            <input type="checkbox" id="chk-overlay-hud" />
+            <span class="switch"></span>
+          </label>
+
+          <div class="hud-preview-stage">
+            <div id="hud-preview" class="hud-preview">
+              <span data-hud-item="cpu" class="hp-cpu">CPU 18%</span>
+              <span data-hud-item="ram" class="hp-ram">RAM 54%</span>
+              <span data-hud-item="ping" class="hp-ping">PING 28ms</span>
+              <span data-hud-item="fps" class="hp-fps">FPS 144</span>
+              <button type="button" data-hud-item="boost" class="hp-boost">Boost</button>
+            </div>
+          </div>
+
+          <div class="hud-controls-grid">
+            <div class="hud-toggles-inline">
+              <label class="mini-check"><input type="checkbox" class="hud-metric-chk" value="cpu" checked /> CPU</label>
+              <label class="mini-check"><input type="checkbox" class="hud-metric-chk" value="ram" checked /> RAM</label>
+              <label class="mini-check"><input type="checkbox" class="hud-metric-chk" value="ping" checked />
+                Ping</label>
+              <label class="mini-check"><input type="checkbox" class="hud-metric-chk" value="fps" checked /> FPS</label>
+              <label class="mini-check"><input type="checkbox" class="hud-metric-chk" value="boost" checked />
+                Boost</label>
+            </div>
+
+            <div class="hud-options-row">
+              <select id="hud-layout" class="prio-select">
+                <option value="horizontal">Horizontal</option>
+                <option value="vertical">Vertical</option>
+              </select>
+
+              <select id="hud-corner" class="prio-select">
+                <option value="top-left">Arriba izquierda</option>
+                <option value="top-right">Arriba derecha</option>
+                <option value="bottom-left">Abajo izquierda</option>
+                <option value="bottom-right">Abajo derecha</option>
+              </select>
+
+              <label class="opacity-control">
+                <span>Opacidad <strong id="hud-opacity-val">94%</strong></span>
+                <input type="range" id="hud-opacity" min="50" max="100" value="94" />
+              </label>
+
+              <label class="opacity-control">
+                <span>Tamaño <strong id="hud-size-val">100%</strong></span>
+                <input type="range" id="hud-size" min="75" max="140" step="5" value="100" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preferencias -->
+        <div class="settings-grid-2">
+          <div class="card settings-card">
+            <span class="eyebrow">COMPORTAMIENTO</span>
+            <h3>Preferencias generales</h3>
+            <div class="games-toggles" style="margin-top: 10px;">
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Iniciar con Windows</strong>
+                  <span>Abre Opti Taim automáticamente al encender la PC.</span>
+                </div>
+                <input type="checkbox" id="chk-run-startup" />
+                <span class="switch"></span>
+              </label>
+
+              <label class="toggle-row" id="row-start-minimized">
+                <div class="toggle-text">
+                  <strong>Iniciar minimizado</strong>
+                  <span>Solo al arrancar con Windows; abre directo en la bandeja.</span>
+                </div>
+                <input type="checkbox" id="chk-start-minimized" disabled />
+                <span class="switch"></span>
+              </label>
+
+              <div class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Al pulsar cerrar (×)</strong>
+                  <span>Decide si oculta en bandeja o sale por completo.</span>
+                </div>
+                <select id="sel-close-action" class="prio-select">
+                  <option value="tray">Ocultar en bandeja</option>
+                  <option value="exit">Cerrar por completo</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card settings-card">
+            <span class="eyebrow">RENDIMIENTO DE LA APP</span>
+            <h3>Modo ultra ligero</h3>
+            <div class="games-toggles" style="margin-top: 10px;">
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Sin animaciones ni efectos</strong>
+                  <span>Desactiva transiciones, sombras y desenfoques de WebView2.</span>
+                </div>
+                <input type="checkbox" id="chk-lite-mode" />
+                <span class="switch"></span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Bajo consumo en segundo plano</strong>
+                  <span>Reduce la frecuencia de actualización mientras juegas o minimizas.</span>
+                </div>
+                <input type="checkbox" id="chk-low-poll" />
+                <span class="switch"></span>
+              </label>
+            </div>
+            <p id="lite-status" class="status-msg"></p>
+          </div>
+        </div>
+
+        <!-- Seguridad + Acerca de -->
+        <div class="settings-grid-2">
+          <div class="card settings-card">
+            <span class="eyebrow">SEGURIDAD</span>
+            <h3>Restaurar Windows de fábrica</h3>
+            <p class="muted">Revierte energía (Equilibrado), DNS (DHCP), Gaming, Privacidad, MPO/HAGS, red, input lag y
+              prioridades.</p>
+            <div class="btn-row" style="margin-top: 12px;">
+              <button type="button" id="btn-reset-all-windows" class="btn btn-danger-soft">Deshacer todos los
+                cambios</button>
+            </div>
+            <p id="reset-all-status" class="status-msg"></p>
+          </div>
+
+          <div class="card settings-card">
+            <span class="eyebrow">ACERCA DE</span>
+            <h3>Opti Taim v0.1.0</h3>
+            <p class="muted">Construido con Tauri v2, Rust y JavaScript puro. 100% local, reversible y de bajo consumo.
+            </p>
+            <div class="btn-row" style="margin-top: 12px;">
+              <button type="button" id="btn-check-updates" class="btn btn-ghost">Verificar actualizaciones</button>
+              <button type="button" id="btn-reset-app-prefs" class="btn btn-ghost">Restablecer preferencias</button>
+            </div>
+            <p id="about-status" class="status-msg"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal de Escaneo rápido / Optimizar -->
+  <div id="scan-modal" class="modal hidden">
+    <div class="modal-card opt-modal">
+      <!-- Cabecera con Anillo de Salud -->
+      <div class="opt-header">
+        <div>
+          <span class="eyebrow">DIAGNÓSTICO RÁPIDO</span>
+          <h2>Optimización rápida</h2>
+          <p id="scan-summary" class="muted" style="margin: 4px 0 0;">Analizando tu sistema...</p>
+        </div>
+
+        <div class="opt-score-box">
+          <svg class="opt-ring" viewBox="0 0 64 64">
+            <circle class="opt-ring-bg" cx="32" cy="32" r="26" />
+            <circle id="health-ring-fill" class="opt-ring-fill" cx="32" cy="32" r="26" />
+          </svg>
+          <div class="opt-ring-text">
+            <span id="health-score">--</span>
+            <small id="health-delta">Salud</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Perfiles rápidos -->
+      <div class="opt-profiles">
+        <button type="button" class="opt-profile-btn active" data-profile="recommended">Recomendado</button>
+        <button type="button" class="opt-profile-btn" data-profile="gaming">Gaming</button>
+        <button type="button" class="opt-profile-btn" data-profile="minimal">Mínimo</button>
+      </div>
+
+      <!-- Cuadrícula 2x3 -->
+      <div class="opt-grid">
+        <label class="toggle-row opt-tile">
+          <div class="toggle-text">
+            <strong>Archivos temporales</strong>
+            <span id="opt-temp-desc">Escaneando %TEMP%...</span>
+          </div>
+          <input type="checkbox" id="opt-temp" checked />
+          <span class="switch"></span>
+        </label>
+
+        <label class="toggle-row opt-tile">
+          <div class="toggle-text">
+            <strong>Vaciar caché DNS</strong>
+            <span>Refresca rutas de red con ipconfig /flushdns.</span>
+          </div>
+          <input type="checkbox" id="opt-dns" checked />
+          <span class="switch"></span>
+        </label>
+
+        <label class="toggle-row opt-tile">
+          <div class="toggle-text">
+            <strong>Liberar RAM ahora</strong>
+            <span>Recorta memoria en espera con EmptyWorkingSet.</span>
+          </div>
+          <input type="checkbox" id="opt-ram" checked />
+          <span class="switch"></span>
+        </label>
+
+        <label class="toggle-row opt-tile">
+          <div class="toggle-text">
+            <strong>Vaciar papelera</strong>
+            <span id="opt-recycle-desc">Calculando tamaño...</span>
+          </div>
+          <input type="checkbox" id="opt-recycle" />
+          <span class="switch"></span>
+        </label>
+
+        <label class="toggle-row opt-tile">
+          <div class="toggle-text">
+            <strong>Modo eficiencia en apps</strong>
+            <span id="opt-eco-desc">Buscando apps pesadas...</span>
+          </div>
+          <input type="checkbox" id="opt-eco" />
+          <span class="switch"></span>
+        </label>
+
+        <label id="opt-power-row" class="toggle-row opt-tile">
+          <div class="toggle-text">
+            <strong>Alto rendimiento <span id="opt-power-badge" class="badge-active hidden">Ya activo ✓</span></strong>
+            <span id="opt-power-desc">Comprobando plan de energía...</span>
+          </div>
+          <input type="checkbox" id="opt-power" />
+          <span class="switch"></span>
+        </label>
+      </div>
+
+      <!-- Barra de progreso y resultados paso a paso -->
+      <div id="scan-progress-wrap" class="opt-progress-wrap hidden">
+        <div class="opt-progress-track">
+          <div id="scan-progress-bar" class="opt-progress-bar"></div>
+        </div>
+      </div>
+      <div id="scan-results" class="opt-results hidden"></div>
+
+      <!-- Footer -->
+      <div class="opt-footer">
+        <button type="button" id="btn-cancel-scan" class="btn btn-ghost">Cerrar</button>
+        <button type="button" id="btn-run-scan" class="btn btn-white" disabled>Ejecutar seleccionadas</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="js/automation.js"></script>
+  <script src="js/game_boost.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/window_controls.js"></script>
+  <script src="js/overlay_toggle.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/power_badge.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/extra_cleaner.js"></script>
+  <script src="js/services.js"></script>
+  <script src="js/startup.js"></script>
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/monitor.js"></script>
+  <script type="module" src="js/optimizer.js"></script>
+  <script type="module" src="js/tweaks.js"></script>
+</body>
+
+</html>
