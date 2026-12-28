@@ -50,6 +50,7 @@ pub fn run() {
                             }
                         }
                         "quit" => {
+                            fps::stop_fps_monitor();
                             app.exit(0);
                         }
                         _ => {}
@@ -153,6 +154,11 @@ pub fn run() {
                 app_settings::install_available_update
             ]
         )
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|_app, event| {
+            if matches!(event, tauri::RunEvent::Exit) {
+                fps::stop_fps_monitor();
+            }
+        });
 }

@@ -261,9 +261,19 @@
         resetAllBtn.textContent = "Deshacer todos los cambios";
     });
 
-   // --- Acerca de / Actualizaciones / Restablecer preferencias ---
+    // --- Acerca de / Actualizaciones / Restablecer preferencias ---
     const aboutStatus = document.getElementById("about-status");
     const checkBtn = document.getElementById("btn-check-updates");
+
+    const aboutTitle = document.getElementById("about-app-title");
+    const getVersion = window.__TAURI__?.app?.getVersion;
+    if (aboutTitle && getVersion) {
+        getVersion()
+            .then(function (ver) {
+                aboutTitle.textContent = "Opti Taim v" + ver;
+            })
+            .catch(function () { });
+    }
 
     async function runUpdateInstall(version, statusEl, actionBtn) {
         if (actionBtn) {
@@ -538,7 +548,7 @@
         if (!invoke || !startupChk) return;
         const on = startupChk.checked;
         const min = !!(startMinChk && startMinChk.checked);
-        await invoke("set_run_on_startup", { enabled: on, minimized: min }).catch(() => {});
+        await invoke("set_run_on_startup", { enabled: on, minimized: min }).catch(() => { });
     }
 
     startupChk?.addEventListener("change", () => {

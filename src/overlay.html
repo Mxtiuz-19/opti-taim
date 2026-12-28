@@ -1,267 +1,316 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Opti Taim HUD</title>
-    <style>
-      :root {
-        --accent: #a78bfa;
-        --s: 1;
-      }
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-        user-select: none;
-      }
-      html, body {
-        width: 100%;
-        height: 100%;
-        background: transparent;
-        overflow: hidden;
-        font-family: "Segoe UI", system-ui, sans-serif;
-      }
-      .hud {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: calc(10px * var(--s));
-        width: 100%;
-        height: 100%;
-        padding: 0 calc(12px * var(--s));
-        border-radius: calc(12px * var(--s));
-        background: rgba(13, 13, 20, 0.94);
-        border: 1px solid var(--accent);
-        color: #f4f4f8;
-      }
-      .hud.is-vertical {
-        flex-direction: column;
-        align-items: stretch;
-        justify-content: center;
-        padding: calc(12px * var(--s));
-        gap: calc(8px * var(--s));
-      }
-      .stats {
-        display: flex;
-        align-items: center;
-        gap: calc(12px * var(--s));
-        font-size: calc(12px * var(--s));
-        font-variant-numeric: tabular-nums;
-      }
-      .hud.is-vertical .stats {
-        flex-direction: column;
-        align-items: stretch;
-        gap: calc(6px * var(--s));
-      }
-      .metric {
-        display: flex;
-        align-items: baseline;
-        gap: calc(4px * var(--s));
-      }
-      .hud.is-vertical .metric {
-        justify-content: space-between;
-      }
-      .hud:not(.is-vertical) .metric:not(.is-first) {
-        padding-left: calc(12px * var(--s));
-        border-left: 1px solid rgba(255, 255, 255, 0.12);
-      }
-      .label {
-        color: #9ca3af;
-        font-size: calc(10px * var(--s));
-        font-weight: 600;
-        letter-spacing: 0.04em;
-      }
-      .val {
-        font-weight: 700;
-        font-size: calc(13px * var(--s));
-      }
-      .cpu { color: var(--accent); }
-      .ram { color: #60a5fa; }
-      .ping { color: #34d399; }
-      .fps { color: #f8fafc; }
-      .boost-btn {
-        border: none;
-        border-radius: calc(8px * var(--s));
-        padding: calc(6px * var(--s)) calc(11px * var(--s));
-        background: var(--accent);
-        color: #0b0b12;
-        font-weight: 700;
-        font-size: calc(11px * var(--s));
-        cursor: pointer;
-        white-space: nowrap;
-      }
-      .boost-btn:hover {
-        filter: brightness(1.1);
-      }
-      .boost-btn:disabled {
-        opacity: 0.65;
-        cursor: default;
-      }
-    </style>
-  </head>
-  <body>
-    <div id="hud-root" class="hud" data-tauri-drag-region>
-      <div class="stats" data-tauri-drag-region>
-        <div class="metric" data-hud-item="cpu" data-tauri-drag-region>
-          <span class="label">CPU</span>
-          <span id="hud-cpu" class="val cpu">--%</span>
-        </div>
-        <div class="metric" data-hud-item="ram" data-tauri-drag-region>
-          <span class="label">RAM</span>
-          <span id="hud-ram" class="val ram">--%</span>
-        </div>
-        <div class="metric" data-hud-item="ping" data-tauri-drag-region>
-          <span class="label">PING</span>
-          <span id="hud-ping" class="val ping">--ms</span>
-        </div>
-        <div class="metric" data-hud-item="fps" data-tauri-drag-region>
-          <span class="label">FPS</span>
-          <span id="hud-fps" class="val fps">--</span>
-        </div>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opti Taim HUD</title>
+  <style>
+    :root {
+      --accent: #a78bfa;
+      --s: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(10px * var(--s));
+      width: 100%;
+      height: 100%;
+      padding: 0 calc(12px * var(--s));
+      border-radius: calc(12px * var(--s));
+      background: rgba(13, 13, 20, 0.94);
+      border: 1px solid var(--accent);
+      color: #f4f4f8;
+    }
+
+    .hud.is-vertical {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      padding: calc(12px * var(--s));
+      gap: calc(8px * var(--s));
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: calc(12px * var(--s));
+      font-size: calc(12px * var(--s));
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud.is-vertical .stats {
+      flex-direction: column;
+      align-items: stretch;
+      gap: calc(6px * var(--s));
+    }
+
+    .metric {
+      display: flex;
+      align-items: baseline;
+      gap: calc(4px * var(--s));
+    }
+
+    .hud.is-vertical .metric {
+      justify-content: space-between;
+    }
+
+    .hud:not(.is-vertical) .metric:not(.is-first) {
+      padding-left: calc(12px * var(--s));
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .label {
+      color: #9ca3af;
+      font-size: calc(10px * var(--s));
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .val {
+      font-weight: 700;
+      font-size: calc(13px * var(--s));
+    }
+
+    .cpu {
+      color: var(--accent);
+    }
+
+    .ram {
+      color: #60a5fa;
+    }
+
+    .ping {
+      color: #34d399;
+    }
+
+    .fps {
+      color: #f8fafc;
+    }
+
+    .boost-btn {
+      border: none;
+      border-radius: calc(8px * var(--s));
+      padding: calc(6px * var(--s)) calc(11px * var(--s));
+      background: var(--accent);
+      color: #0b0b12;
+      font-weight: 700;
+      font-size: calc(11px * var(--s));
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .boost-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .boost-btn:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="hud-root" class="hud" data-tauri-drag-region>
+    <div class="stats" data-tauri-drag-region>
+      <div class="metric" data-hud-item="cpu" data-tauri-drag-region>
+        <span class="label">CPU</span>
+        <span id="hud-cpu" class="val cpu">--%</span>
       </div>
-      <button type="button" id="hud-boost" data-hud-item="boost" class="boost-btn">Boost</button>
+      <div class="metric" data-hud-item="ram" data-tauri-drag-region>
+        <span class="label">RAM</span>
+        <span id="hud-ram" class="val ram">--%</span>
+      </div>
+      <div class="metric" data-hud-item="ping" data-tauri-drag-region>
+        <span class="label">PING</span>
+        <span id="hud-ping" class="val ping">--ms</span>
+      </div>
+      <div class="metric" data-hud-item="fps" data-tauri-drag-region>
+        <span class="label">FPS</span>
+        <span id="hud-fps" class="val fps">--</span>
+      </div>
     </div>
+    <button type="button" id="hud-boost" data-hud-item="boost" class="boost-btn">Boost</button>
+  </div>
 
-    <script>
-      (function () {
-        const invoke = window.__TAURI__?.core?.invoke;
-        const root = document.getElementById("hud-root");
-        const cpuEl = document.getElementById("hud-cpu");
-        const ramEl = document.getElementById("hud-ram");
-        const pingEl = document.getElementById("hud-ping");
-        const fpsEl = document.getElementById("hud-fps");
-        const boostBtn = document.getElementById("hud-boost");
+  <script>
+    (function () {
+      const invoke = window.__TAURI__?.core?.invoke;
+      const root = document.getElementById("hud-root");
+      const cpuEl = document.getElementById("hud-cpu");
+      const ramEl = document.getElementById("hud-ram");
+      const pingEl = document.getElementById("hud-ping");
+      const fpsEl = document.getElementById("hud-fps");
+      const boostBtn = document.getElementById("hud-boost");
 
-        const THEMES = {
-          obsidian: "#a78bfa",
-          cyber: "#22d3ee",
-          emerald: "#34d399",
-          minimal: "#e2e8f0",
+      const THEMES = {
+        obsidian: "#a78bfa",
+        cyber: "#22d3ee",
+        emerald: "#34d399",
+        minimal: "#e2e8f0",
+      };
+
+      function applySettings() {
+        const theme = localStorage.getItem("opti_theme") || "obsidian";
+        document.documentElement.style.setProperty("--accent", THEMES[theme] || "#a78bfa");
+
+        let cfg = {
+          metrics: ["cpu", "ram", "ping", "fps", "boost"],
+          layout: "horizontal",
+          opacity: 94,
+          scale: 100,
         };
+        try {
+          const saved = JSON.parse(localStorage.getItem("opti_hud_config") || "null");
+          if (saved) cfg = { ...cfg, ...saved };
+        } catch (_) { }
 
-        function applySettings() {
-          const theme = localStorage.getItem("opti_theme") || "obsidian";
-          document.documentElement.style.setProperty("--accent", THEMES[theme] || "#a78bfa");
+        const scaleNum = Math.min(1.4, Math.max(0.75, Number(cfg.scale || 100) / 100));
+        document.documentElement.style.setProperty("--s", String(scaleNum));
 
-          let cfg = {
-            metrics: ["cpu", "ram", "ping", "fps", "boost"],
-            layout: "horizontal",
-            opacity: 94,
-            scale: 100,
-          };
-          try {
-            const saved = JSON.parse(localStorage.getItem("opti_hud_config") || "null");
-            if (saved) cfg = { ...cfg, ...saved };
-          } catch (_) {}
-
-          const scaleNum = Math.min(1.4, Math.max(0.75, Number(cfg.scale || 100) / 100));
-          document.documentElement.style.setProperty("--s", String(scaleNum));
-
-          if (root) {
-            root.classList.toggle("is-vertical", cfg.layout === "vertical");
-            root.style.opacity = String((cfg.opacity || 94) / 100);
-          }
-
-          let firstVisibleMarked = false;
-          document.querySelectorAll("[data-hud-item]").forEach(function (el) {
-            const key = el.getAttribute("data-hud-item");
-            const visible = cfg.metrics.includes(key);
-            el.style.display = visible ? "" : "none";
-            if (el.classList.contains("metric")) {
-              if (visible && !firstVisibleMarked) {
-                el.classList.add("is-first");
-                firstVisibleMarked = true;
-              } else {
-                el.classList.remove("is-first");
-              }
-            }
-          });
+        if (root) {
+          root.classList.toggle("is-vertical", cfg.layout === "vertical");
+          root.style.opacity = String((cfg.opacity || 94) / 100);
         }
 
-        window.addEventListener("storage", function (e) {
-          if (e.key === "opti_hud_config" || e.key === "opti_theme") {
-            applySettings();
+        let firstVisibleMarked = false;
+        document.querySelectorAll("[data-hud-item]").forEach(function (el) {
+          const key = el.getAttribute("data-hud-item");
+          const visible = cfg.metrics.includes(key);
+          el.style.display = visible ? "" : "none";
+          if (el.classList.contains("metric")) {
+            if (visible && !firstVisibleMarked) {
+              el.classList.add("is-first");
+              firstVisibleMarked = true;
+            } else {
+              el.classList.remove("is-first");
+            }
           }
         });
 
-        applySettings();
+        if (invoke) {
+          const isVertical = cfg.layout === "vertical" || !!cfg.vertical;
+          const visibleCount = cfg.metrics.filter(function (k) { return k !== "boost"; }).length;
+          const hasBoost = cfg.metrics.includes("boost");
+          const w = isVertical
+            ? Math.round(150 * scaleNum)
+            : Math.round((visibleCount * 92 + (hasBoost ? 78 : 0) + 26) * scaleNum);
+          const h = isVertical
+            ? Math.round((visibleCount * 24 + (hasBoost ? 34 : 0) + 28) * scaleNum)
+            : Math.round(44 * scaleNum);
 
-        let statsBusy = false;
-        let pingBusy = false;
-        let fpsBusy = false;
-
-        async function refreshCpuRam() {
-          if (!invoke || statsBusy) return;
-          statsBusy = true;
-          try {
-            const s = await invoke("get_overlay_stats");
-            if (cpuEl) cpuEl.textContent = Math.round(s.cpu) + "%";
-            if (ramEl) ramEl.textContent = Math.round(s.ram) + "%";
-          } catch (_) {
-          } finally {
-            statsBusy = false;
-          }
+          invoke("apply_hud_layout", {
+            corner: cfg.corner || "top-left",
+            vertical: isVertical,
+            width: Math.max(120, w),
+            height: Math.max(36, h),
+          }).catch(function () { });
         }
+      }
 
-        let pingMisses = 0;
+      window.addEventListener("storage", function (e) {
+        if (e.key === "opti_hud_config" || e.key === "opti_theme") {
+          applySettings();
+        }
+      });
 
-        async function refreshPing() {
-          if (!invoke || pingBusy) return;
-          pingBusy = true;
-          try {
-            const ms = await invoke("get_fast_ping");
-            if (typeof ms === "number") {
-              pingMisses = 0;
-              if (pingEl) pingEl.textContent = ms + "ms";
-            } else {
-              pingMisses++;
-              if (pingMisses >= 3 && pingEl) pingEl.textContent = "--";
-            }
-          } catch (_) {
+      applySettings();
+
+      let statsBusy = false;
+      let pingBusy = false;
+      let fpsBusy = false;
+
+      async function refreshCpuRam() {
+        if (!invoke || statsBusy) return;
+        statsBusy = true;
+        try {
+          const s = await invoke("get_overlay_stats");
+          if (cpuEl) cpuEl.textContent = Math.round(s.cpu) + "%";
+          if (ramEl) ramEl.textContent = Math.round(s.ram) + "%";
+        } catch (_) {
+        } finally {
+          statsBusy = false;
+        }
+      }
+
+      let pingMisses = 0;
+
+      async function refreshPing() {
+        if (!invoke || pingBusy) return;
+        pingBusy = true;
+        try {
+          const ms = await invoke("get_fast_ping");
+          if (typeof ms === "number") {
+            pingMisses = 0;
+            if (pingEl) pingEl.textContent = ms + "ms";
+          } else {
             pingMisses++;
-          } finally {
-            pingBusy = false;
+            if (pingMisses >= 3 && pingEl) pingEl.textContent = "--";
           }
+        } catch (_) {
+          pingMisses++;
+        } finally {
+          pingBusy = false;
         }
+      }
 
-        async function refreshFps() {
-          if (!invoke || fpsBusy) return;
-          fpsBusy = true;
-          try {
-            const fps = await invoke("get_fast_fps");
-            if (fpsEl) fpsEl.textContent = typeof fps === "number" ? fps : "--";
-          } catch (_) {
-          } finally {
-            fpsBusy = false;
-          }
+      async function refreshFps() {
+        if (!invoke || fpsBusy) return;
+        fpsBusy = true;
+        try {
+          const fps = await invoke("get_fast_fps");
+          if (fpsEl) fpsEl.textContent = typeof fps === "number" ? fps : "--";
+        } catch (_) {
+        } finally {
+          fpsBusy = false;
         }
+      }
 
-        boostBtn?.addEventListener("click", async function () {
-          if (!invoke) return;
-          boostBtn.disabled = true;
-          boostBtn.textContent = "...";
-          try {
-            const res = await invoke("quick_ram_boost");
-            boostBtn.textContent = "+" + res.freed_mb + "MB";
-            setTimeout(function () {
-              boostBtn.textContent = "Boost";
-              boostBtn.disabled = false;
-            }, 2200);
-            refreshCpuRam();
-          } catch (_) {
+      boostBtn?.addEventListener("click", async function () {
+        if (!invoke) return;
+        boostBtn.disabled = true;
+        boostBtn.textContent = "...";
+        try {
+          const res = await invoke("quick_ram_boost");
+          boostBtn.textContent = "+" + res.freed_mb + "MB";
+          setTimeout(function () {
             boostBtn.textContent = "Boost";
             boostBtn.disabled = false;
-          }
-        });
+          }, 2200);
+          refreshCpuRam();
+        } catch (_) {
+          boostBtn.textContent = "Boost";
+          boostBtn.disabled = false;
+        }
+      });
 
-        refreshCpuRam();
-        refreshPing();
-        refreshFps();
-        setInterval(refreshCpuRam, 2500);
-        setInterval(refreshPing, 1000);
-        setInterval(refreshFps, 200);
-      })();
-    </script>
-  </body>
+      refreshCpuRam();
+      refreshPing();
+      refreshFps();
+      setInterval(refreshCpuRam, 2500);
+      setInterval(refreshPing, 1000);
+      setInterval(refreshFps, 200);
+    })();
+  </script>
+</body>
+
 </html>
