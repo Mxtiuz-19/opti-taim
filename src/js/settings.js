@@ -261,30 +261,129 @@
         resetAllBtn.textContent = "Deshacer todos los cambios";
     });
 
-    // --- Acerca de / Actualizaciones / Restablecer preferencias ---
+   // --- Acerca de / Actualizaciones / Restablecer preferencias ---
     const aboutStatus = document.getElementById("about-status");
-    document.getElementById("btn-check-updates")?.addEventListener("click", async function () {
+    const checkBtn = document.getElementById("btn-check-updates");
+
+    async function runUpdateInstall(version, statusEl, actionBtn) {
+        if (actionBtn) {
+            actionBtn.disabled = true;
+            actionBtn.textContent = "Instalando...";
+        }
+        if (statusEl) statusEl.textContent = "Descargando e instalando v" + version + "...";
+        if (aboutStatus && aboutStatus !== statusEl) {
+            aboutStatus.textContent = "Descargando e instalando v" + version + "...";
+        }
+        try {
+            await invoke("install_available_update");
+        } catch (e) {
+            const msg = "Error al actualizar: " + String(e);
+            if (statusEl) statusEl.textContent = msg;
+            if (aboutStatus && aboutStatus !== statusEl) aboutStatus.textContent = msg;
+            if (actionBtn) {
+                actionBtn.disabled = false;
+                actionBtn.textContent = "Reintentar";
+            }
+        }
+    }
+
+    function showUpdateBanner(newVer) {
+        const old = document.getElementById("opti-update-banner");
+        if (old) old.remove();
+
+        const banner = document.createElement("div");
+        banner.id = "opti-update-banner";
+
+        const info = document.createElement("div");
+        info.className = "upd-info";
+
+        const title = document.createElement("div");
+        title.className = "upd-title";
+        title.textContent = "Nueva actualización disponible";
+
+        const sub = document.createElement("div");
+        sub.className = "upd-sub";
+        sub.textContent = "Opti Taim v" + newVer + " está lista para instalar.";
+
+        info.appendChild(title);
+        info.appendChild(sub);
+
+        const actions = document.createElement("div");
+        actions.className = "upd-actions";
+
+        const btnNow = document.createElement("button");
+        btnNow.className = "upd-btn-primary";
+        btnNow.textContent = "Actualizar ahora";
+        btnNow.addEventListener("click", function () {
+            runUpdateInstall(newVer, sub, btnNow);
+        });
+
+        const btnLater = document.createElement("button");
+        btnLater.className = "upd-btn-secondary";
+        btnLater.textContent = "Más tarde";
+        btnLater.addEventListener("click", function () {
+            banner.remove();
+        });
+
+        actions.appendChild(btnNow);
+        actions.appendChild(btnLater);
+        banner.appendChild(info);
+        banner.appendChild(actions);
+        document.body.appendChild(banner);
+    }
+
+    // Botón inline en Ajustes cuando hay actualización
+    function setInlineUpdateButton(newVer) {
+        const existing = document.getElementById("btn-install-update-inline");
+        if (existing) existing.remove();
+        if (!newVer || !checkBtn || !checkBtn.parentElement) return;
+
+        const btn = document.createElement("button");
+        btn.id = "btn-install-update-inline";
+        btn.className = "btn btn-primary";
+        btn.textContent = "Actualizar a v" + newVer;
+        btn.style.marginLeft = "8px";
+        btn.addEventListener("click", function () {
+            runUpdateInstall(newVer, aboutStatus, btn);
+        });
+        checkBtn.insertAdjacentElement("afterend", btn);
+    }
+
+    checkBtn?.addEventListener("click", async function () {
         if (!invoke || !aboutStatus) return;
         aboutStatus.textContent = "Buscando actualizaciones...";
         try {
             const newVer = await invoke("check_update_available");
             if (!newVer) {
-                aboutStatus.textContent = "✓ Estás usando la versión más reciente (Opti Taim v0.1.0).";
+                setInlineUpdateButton(null);
+                aboutStatus.textContent = "Estás usando la versión más reciente.";
                 return;
             }
-            const ok = confirm(
-                "Nueva versión disponible: Opti Taim v" + newVer + ".\n¿Quieres descargarla e instalarla ahora?"
-            );
-            if (!ok) {
-                aboutStatus.textContent = "Actualización disponible: v" + newVer;
-                return;
-            }
-            aboutStatus.textContent = "Descargando e instalando v" + newVer + "...";
-            await invoke("install_available_update");
+            aboutStatus.textContent = "Nueva versión disponible: Opti Taim v" + newVer;
+            setInlineUpdateButton(newVer);
+            showUpdateBanner(newVer);
         } catch (e) {
             aboutStatus.textContent = "No se pudo verificar: " + String(e);
         }
     });
+
+    // Comprobar automáticamente 2 segundos después de abrir la app
+    if (invoke) {
+        setTimeout(async function () {
+            try {
+                const newVer = await invoke("check_update_available");
+                if (newVer) {
+                    if (aboutStatus) {
+                        aboutStatus.textContent = "Nueva versión disponible: Opti Taim v" + newVer;
+                    }
+                    setInlineUpdateButton(newVer);
+                    showUpdateBanner(newVer);
+                }
+            } catch (_) {
+                // Sin internet o error silencioso al iniciar
+            }
+        }, 2000);
+    }
 
     document.getElementById("btn-reset-app-prefs")?.addEventListener("click", function () {
         [

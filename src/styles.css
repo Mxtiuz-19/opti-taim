@@ -2151,3 +2151,76 @@ body.lite-mode .topbar {
   background: #11111a !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
 }
+
+/* Aviso flotante de actualización */
+#opti-update-banner {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: rgba(17, 17, 26, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(14px);
+    color: #f3f4f6;
+    font-size: 13px;
+    max-width: 420px;
+}
+
+body.lite-mode #opti-update-banner {
+    background: #11111a;
+    backdrop-filter: none;
+}
+
+#opti-update-banner .upd-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+#opti-update-banner .upd-title {
+    font-weight: 600;
+    font-size: 13px;
+}
+
+#opti-update-banner .upd-sub {
+    color: #a1a1aa;
+    font-size: 12px;
+}
+
+#opti-update-banner .upd-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+#opti-update-banner .upd-btn-primary {
+    background: var(--accent, #a78bfa);
+    color: #0d0d14;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#opti-update-banner .upd-btn-secondary {
+    background: transparent;
+    color: #a1a1aa;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+#opti-update-banner button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}

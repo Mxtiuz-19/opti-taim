@@ -1,3 +1,5 @@
+use std::sync::{Mutex, OnceLock};
+use sysinfo::System;
 use serde::Serialize;
 #[cfg(target_os = "windows")]
 use std::os::windows::process::CommandExt;
@@ -51,29 +53,37 @@ fn read_ping_once() -> Option<u32> {
     None
 }
 
+static HUD_SYS: OnceLock<Mutex<Option<System>>> = OnceLock::new();
+
 fn read_cpu_ram_fast() -> (f32, f32) {
-    let script = r#"
-$cpu = (Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average
-$os = Get-CimInstance Win32_OperatingSystem
-$ram = [math]::Round((($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) / $os.TotalVisibleMemorySize) * 100, 1)
-Write-Output "$cpu|$ram"
-"#;
-    let Ok(out) = hidden_cmd("powershell")
-        .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", script])
-        .output()
-    else {
+    let mutex = HUD_SYS.get_or_init(|| {
+        let mut s = System::new().ok();
+        if let Some(ref mut sys) = s {
+            sys.refresh_cpu_usage();
+            sys.refresh_memory();
+        }
+        Mutex::new(s)
+    });
+
+    let Ok(mut guard) = mutex.lock() else {
         return (0.0, 0.0);
     };
-    let txt = String::from_utf8_lossy(&out.stdout);
-    let mut parts = txt.trim().split('|');
-    let cpu = parts
-        .next()
-        .and_then(|s| s.trim().replace(',', ".").parse::<f32>().ok())
-        .unwrap_or(0.0);
-    let ram = parts
-        .next()
-        .and_then(|s| s.trim().replace(',', ".").parse::<f32>().ok())
-        .unwrap_or(0.0);
+    let Some(sys) = guard.as_mut() else {
+        return (0.0, 0.0);
+    };
+
+    sys.refresh_cpu_usage();
+    sys.refresh_memory();
+
+    let cpu = sys.global_cpu_usage().clamp(0.0, 100.0);
+    let total = sys.total_memory() as f64;
+    let used = sys.used_memory() as f64;
+    let ram = if total > 0.0 {
+        ((used / total) * 1000.0).round() as f32 / 10.0
+    } else {
+        0.0
+    };
+
     (cpu, ram)
 }
 
