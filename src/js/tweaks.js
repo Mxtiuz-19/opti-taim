@@ -137,11 +137,22 @@ document.getElementById("btn-restore-mpo-hags")?.addEventListener("click", async
 });
 
 // --- 5. Mejora de Internet ---
-document.getElementById("btn-apply-net")?.addEventListener("click", async () => {
-  const qos = document.getElementById("chk-qos-fortnite")?.checked ?? false;
+document.getElementById("btn-apply-lan")?.addEventListener("click", async () => {
   const status = document.getElementById("net-status");
+  setStatus(status, "Optimizando conexión LAN...");
   try {
-    const msg = await invoke("apply_network_tweaks", { qosFortnite: qos });
+    const msg = await invoke("optimize_lan_network");
+    setStatus(status, "✓ " + msg);
+  } catch (e) {
+    setStatus(status, "⚠ " + e, true);
+  }
+});
+
+document.getElementById("btn-apply-wifi")?.addEventListener("click", async () => {
+  const status = document.getElementById("net-status");
+  setStatus(status, "Optimizando conexión Wi-Fi...");
+  try {
+    const msg = await invoke("optimize_wifi_network");
     setStatus(status, "✓ " + msg);
   } catch (e) {
     setStatus(status, "⚠ " + e, true);
@@ -483,7 +494,7 @@ document.querySelector('[data-view="cleaner"]')?.addEventListener("click", () =>
       for (const [id, key] of MAP) {
         setBadge(id, st[key]);
       }
-    } catch (_) {}
+    } catch (_) { }
   }
 
   // Cargar al entrar a Rendimiento

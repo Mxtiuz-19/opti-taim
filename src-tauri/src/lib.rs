@@ -134,6 +134,8 @@ pub fn run() {
                 system_tweaks::apply_extra_gaming_tweaks,
                 system_tweaks::restore_extra_gaming_tweaks,
                 system_tweaks::get_tweaks_state,
+                system_tweaks::optimize_lan_network,
+                system_tweaks::optimize_wifi_network,
                 startup::get_startup_items,
                 startup::set_startup_enabled,
                 network::test_dns_pings,

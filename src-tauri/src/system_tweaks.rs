@@ -54,8 +54,7 @@ pub fn set_power_plan(plan: String) -> Result<String, String> {
         Ok(format!("Plan cambiado a {}.", label))
     } else {
         Err(
-            "No se pudo cambiar el plan. Verifica si el plan existe o ejecuta como administrador."
-                .to_string(),
+            "No se pudo cambiar el plan. Verifica si el plan existe o ejecuta como administrador.".to_string()
         )
     }
 }
@@ -68,14 +67,12 @@ pub async fn create_restore_point(description: String) -> Result<String, String>
         description.trim().replace('\'', "''")
     };
 
-    let script = format!(
-        "Checkpoint-Computer -Description '{}' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop",
-        safe_desc
-    );
+    let script =
+        format!("Checkpoint-Computer -Description '{}' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop", safe_desc);
 
     let out = run_hidden(
         "powershell",
-        &["-NoProfile", "-WindowStyle", "Hidden", "-Command", &script],
+        &["-NoProfile", "-WindowStyle", "Hidden", "-Command", &script]
     )?;
 
     if out.status.success() {
@@ -96,13 +93,7 @@ pub async fn create_restore_point(description: String) -> Result<String, String>
 pub fn restart_pc() -> Result<String, String> {
     let out = run_hidden(
         "shutdown",
-        &[
-            "/r",
-            "/t",
-            "10",
-            "/c",
-            "Reinicio programado por PC Optimizer",
-        ],
+        &["/r", "/t", "10", "/c", "Reinicio programado por PC Optimizer"]
     )?;
 
     if out.status.success() {
@@ -185,10 +176,7 @@ pub fn set_visual_effects(mode: String) -> Result<String, String> {
         }
     }
 
-    Ok(format!(
-        "Efectos visuales ajustados a: {}. (Se reflejará al reiniciar sesión o PC.)",
-        label
-    ))
+    Ok(format!("Efectos visuales ajustados a: {}. (Se reflejará al reiniciar sesión o PC.)", label))
 }
 
 const ULTIMATE_GUID: &str = "e9a42b02-d5df-448d-aa00-03f14749eb61";
@@ -199,15 +187,21 @@ pub fn enable_ultimate_performance() -> Result<String, String> {
     let dup = run_hidden("powercfg", &["-duplicatescheme", ULTIMATE_GUID])?;
     if !dup.status.success() {
         return Err(
-            "No se pudo desbloquear Máximo rendimiento. Ejecuta como administrador.".to_string(),
+            "No se pudo desbloquear Máximo rendimiento. Ejecuta como administrador.".to_string()
         );
     }
 
     // Extrae el nuevo GUID creado por Windows para activarlo automáticamente
     let text = String::from_utf8_lossy(&dup.stdout);
-    if let Some(guid) = text
-        .split_whitespace()
-        .find(|tok| tok.len() == 36 && tok.chars().filter(|&c| c == '-').count() == 4)
+    if
+        let Some(guid) = text.split_whitespace().find(
+            |tok|
+                tok.len() == 36 &&
+                tok
+                    .chars()
+                    .filter(|&c| c == '-')
+                    .count() == 4
+        )
     {
         let act = run_hidden("powercfg", &["/setactive", guid])?;
         if act.status.success() {
@@ -240,14 +234,20 @@ pub fn enable_extreme_performance() -> Result<String, String> {
     let dup = run_hidden("powercfg", &["-duplicatescheme", ULTIMATE_GUID])?;
     if !dup.status.success() {
         return Err(
-            "Ejecuta PC Optimizer como administrador para activar Rendimiento extremo.".to_string(),
+            "Ejecuta PC Optimizer como administrador para activar Rendimiento extremo.".to_string()
         );
     }
 
     let text = String::from_utf8_lossy(&dup.stdout);
-    if let Some(guid) = text
-        .split_whitespace()
-        .find(|tok| tok.len() == 36 && tok.chars().filter(|&c| c == '-').count() == 4)
+    if
+        let Some(guid) = text.split_whitespace().find(
+            |tok|
+                tok.len() == 36 &&
+                tok
+                    .chars()
+                    .filter(|&c| c == '-')
+                    .count() == 4
+        )
     {
         let _ = run_hidden("powercfg", &["/setactive", guid]);
     }
@@ -255,21 +255,9 @@ pub fn enable_extreme_performance() -> Result<String, String> {
     // 2. Ajustes agresivos en el plan activo (solo conectado a corriente / AC)
     let tweaks: [&[&str]; 5] = [
         // CPU mínimo 100%
-        &[
-            "/setacvalueindex",
-            "SCHEME_CURRENT",
-            "SUB_PROCESSOR",
-            "PROCTHROTTLEMIN",
-            "100",
-        ],
+        &["/setacvalueindex", "SCHEME_CURRENT", "SUB_PROCESSOR", "PROCTHROTTLEMIN", "100"],
         // CPU máximo 100%
-        &[
-            "/setacvalueindex",
-            "SCHEME_CURRENT",
-            "SUB_PROCESSOR",
-            "PROCTHROTTLEMAX",
-            "100",
-        ],
+        &["/setacvalueindex", "SCHEME_CURRENT", "SUB_PROCESSOR", "PROCTHROTTLEMAX", "100"],
         // Desactivar suspensión selectiva de USB (0 = Off)
         &[
             "/setacvalueindex",
@@ -279,21 +267,9 @@ pub fn enable_extreme_performance() -> Result<String, String> {
             "0",
         ],
         // Desactivar ahorro de energía PCI Express (0 = Off)
-        &[
-            "/setacvalueindex",
-            "SCHEME_CURRENT",
-            "SUB_PCIEXPRESS",
-            "ASPM",
-            "0",
-        ],
+        &["/setacvalueindex", "SCHEME_CURRENT", "SUB_PCIEXPRESS", "ASPM", "0"],
         // Nunca apagar el disco (0 = Nunca)
-        &[
-            "/setacvalueindex",
-            "SCHEME_CURRENT",
-            "SUB_DISK",
-            "DISKIDLE",
-            "0",
-        ],
+        &["/setacvalueindex", "SCHEME_CURRENT", "SUB_DISK", "DISKIDLE", "0"],
     ];
 
     for args in tweaks {
@@ -433,7 +409,7 @@ pub async fn apply_tournament_tweaks(options: TournamentOptions) -> Result<Vec<S
                 "/d",
                 "0xffffffff",
                 "/f",
-            ],
+            ]
         );
         let _ = run_hidden(
             "reg",
@@ -447,7 +423,7 @@ pub async fn apply_tournament_tweaks(options: TournamentOptions) -> Result<Vec<S
                 "/d",
                 "10",
                 "/f",
-            ],
+            ]
         );
         done.push("Baja latencia de CPU y red aplicada.".to_string());
 
@@ -463,7 +439,7 @@ pub async fn apply_tournament_tweaks(options: TournamentOptions) -> Result<Vec<S
                 "/d",
                 "1",
                 "/f",
-            ],
+            ]
         );
     }
 
@@ -683,36 +659,15 @@ pub fn apply_gpu_tweak(vendor: String) -> Result<String, String> {
             for p in paths {
                 let _ = run_hidden(
                     "reg",
-                    &[
-                        "add",
-                        p,
-                        "/v",
-                        "ACSettingIndex",
-                        "/t",
-                        "REG_DWORD",
-                        "/d",
-                        "100",
-                        "/f",
-                    ],
+                    &["add", p, "/v", "ACSettingIndex", "/t", "REG_DWORD", "/d", "100", "/f"]
                 );
                 let _ = run_hidden(
                     "reg",
-                    &[
-                        "add",
-                        p,
-                        "/v",
-                        "DCSettingIndex",
-                        "/t",
-                        "REG_DWORD",
-                        "/d",
-                        "100",
-                        "/f",
-                    ],
+                    &["add", p, "/v", "DCSettingIndex", "/t", "REG_DWORD", "/d", "100", "/f"]
                 );
             }
             Ok(
-                "Optimización Intel HD/UHD aplicada (reinicia el PC para notar el efecto)."
-                    .to_string(),
+                "Optimización Intel HD/UHD aplicada (reinicia el PC para notar el efecto).".to_string()
             )
         }
         "nvidia" => {
@@ -734,7 +689,7 @@ pub fn apply_gpu_tweak(vendor: String) -> Result<String, String> {
                         "/d",
                         "1",
                         "/f",
-                    ],
+                    ]
                 );
             }
             let _ = run_hidden(
@@ -749,7 +704,7 @@ pub fn apply_gpu_tweak(vendor: String) -> Result<String, String> {
                     "/d",
                     "31",
                     "/f",
-                ],
+                ]
             );
             Ok("Optimización NVIDIA (DPC + ThreadPriority) aplicada. Reinicia el PC.".to_string())
         }
@@ -766,7 +721,7 @@ pub fn apply_gpu_tweak(vendor: String) -> Result<String, String> {
                     "/d",
                     "31",
                     "/f",
-                ],
+                ]
             );
             let _ = run_hidden(
                 "reg",
@@ -780,7 +735,7 @@ pub fn apply_gpu_tweak(vendor: String) -> Result<String, String> {
                     "/d",
                     "1",
                     "/f",
-                ],
+                ]
             );
             let _ = run_hidden(
                 "reg",
@@ -794,11 +749,10 @@ pub fn apply_gpu_tweak(vendor: String) -> Result<String, String> {
                     "/d",
                     "1",
                     "/f",
-                ],
+                ]
             );
             Ok(
-                "Optimización AMD (ThreadPriority + GameMode/Boost) aplicada. Reinicia el PC."
-                    .to_string(),
+                "Optimización AMD (ThreadPriority + GameMode/Boost) aplicada. Reinicia el PC.".to_string()
             )
         }
         _ => Err("Fabricante de GPU no válido.".to_string()),
@@ -806,156 +760,326 @@ pub fn apply_gpu_tweak(vendor: String) -> Result<String, String> {
 }
 
 #[tauri::command]
-pub fn apply_network_tweaks(qos_fortnite: bool) -> Result<String, String> {
-    let run_reg = |args: &[&str]| -> Result<(), String> {
-        let out = std::process::Command::new("reg")
-            .args(args)
-            .output()
-            .map_err(|e| format!("Error ejecutando reg: {}", e))?;
-        if !out.status.success() {
-            return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
-        }
-        Ok(())
-    };
-
-    // Prioridad de resolución de nombres (DNS / hosts antes de NetBIOS)
+pub fn apply_network_tweaks(_qos_fortnite: bool) -> Result<String, String> {
+    // 1. Prioridad de resolución de nombres (DNS / hosts antes de NetBIOS)
     let sp = r"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\ServiceProvider";
-    run_reg(&["add", sp, "/v", "Class", "/t", "REG_DWORD", "/d", "8", "/f"])?;
-    run_reg(&[
-        "add",
-        sp,
-        "/v",
-        "DnsPriority",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "6",
-        "/f",
-    ])?;
-    run_reg(&[
-        "add",
-        sp,
-        "/v",
-        "HostsPriority",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "5",
-        "/f",
-    ])?;
-    run_reg(&[
-        "add",
-        sp,
-        "/v",
-        "LocalPriority",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "4",
-        "/f",
-    ])?;
-    run_reg(&[
-        "add",
-        sp,
-        "/v",
-        "NetbtPriority",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "7",
-        "/f",
-    ])?;
+    let _ = hidden_cmd("reg")
+        .args(["add", sp, "/v", "Class", "/t", "REG_DWORD", "/d", "8", "/f"])
+        .output();
+    let _ = hidden_cmd("reg")
+        .args(["add", sp, "/v", "DnsPriority", "/t", "REG_DWORD", "/d", "6", "/f"])
+        .output();
+    let _ = hidden_cmd("reg")
+        .args(["add", sp, "/v", "HostsPriority", "/t", "REG_DWORD", "/d", "5", "/f"])
+        .output();
+    let _ = hidden_cmd("reg")
+        .args(["add", sp, "/v", "LocalPriority", "/t", "REG_DWORD", "/d", "4", "/f"])
+        .output();
+    let _ = hidden_cmd("reg")
+        .args(["add", sp, "/v", "NetbtPriority", "/t", "REG_DWORD", "/d", "7", "/f"])
+        .output();
 
-    // Política QoS opcional para Fortnite (UDP / DSCP 46)
-    if qos_fortnite {
-        let qos = r"HKLM\SOFTWARE\Policies\Microsoft\Windows\QoS\Fortnite";
-        let pairs = [
-            ("Version", "1.0"),
-            ("Application Name", "fortniteclient-win64-shipping.exe"),
-            ("Protocol", "UDP"),
-            ("Local Port", "*"),
-            ("Local IP", "*"),
-            ("Local IP Prefix Length", "*"),
-            ("Remote Port", "*"),
-            ("Remote IP", "*"),
-            ("Remote IP Prefix Length", "*"),
-            ("DSCP Value", "46"),
-            ("Throttle Rate", "-1"),
-        ];
-        for (name, value) in pairs {
-            run_reg(&["add", qos, "/v", name, "/t", "REG_SZ", "/d", value, "/f"])?;
+    // 2. Mantener estabilidad TCP y velocidad completa (300+ Mbps)
+    let _ = hidden_cmd("netsh")
+        .args(["int", "tcp", "set", "global", "autotuninglevel=normal"])
+        .output();
+    let _ = hidden_cmd("netsh").args(["int", "tcp", "set", "global", "rss=enabled"]).output();
+
+    // 3. Quitar posibles causas de pérdida de paquetes / cortes de red
+    let _ = hidden_cmd("reg")
+        .args([
+            "add",
+            r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile",
+            "/v",
+            "NetworkThrottlingIndex",
+            "/t",
+            "REG_DWORD",
+            "/d",
+            "10",
+            "/f",
+        ])
+        .output();
+    let _ = hidden_cmd("reg")
+        .args(["delete", r"HKLM\SOFTWARE\Policies\Microsoft\Windows\QoS\Fortnite", "/f"])
+        .output();
+
+    // 4. Wi-Fi en Máximo Rendimiento (sin ahorro de energía en la antena)
+    let _ = hidden_cmd("powercfg")
+        .args([
+            "/setacvalueindex",
+            "SCHEME_CURRENT",
+            "19cbb8fa-5279-450e-9fac-8a3d5fedd0c1",
+            "12bbebe6-58d6-4636-95bb-3217ef867c1a",
+            "0",
+        ])
+        .output();
+    let _ = hidden_cmd("powercfg").args(["/setactive", "SCHEME_CURRENT"]).output();
+
+    // 5. Desactivar ahorro de energía / EEE solo en adaptadores físicos activos (sin reiniciar la red)
+    let ps =
+        r#"
+Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' } | ForEach-Object {
+    $name = $_.Name
+    Disable-NetAdapterPowerManagement -Name $name -ErrorAction SilentlyContinue
+    Get-NetAdapterAdvancedProperty -Name $name -ErrorAction SilentlyContinue |
+        Where-Object { $_.DisplayName -match 'Energy.*Efficient|Green Ethernet|Power Saving|Ahorro de energ' } |
+        ForEach-Object {
+            Set-NetAdapterAdvancedProperty -Name $name -DisplayName $_.DisplayName -RegistryValue 0 -NoRestart -ErrorAction SilentlyContinue
         }
-    }
+}
+ipconfig /flushdns | Out-Null
+"#;
+    let _ = hidden_cmd("powershell")
+        .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", ps])
+        .output();
 
-    Ok(if qos_fortnite {
-        "Red optimizada (DNS prioritario + QoS para juegos).".to_string()
-    } else {
-        "Red optimizada (DNS prioritario).".to_string()
-    })
+    Ok(
+        "Red y Wi-Fi optimizados para estabilidad (sin ahorro de energía, TCP Auto-Tuning normal y RSS activo).".to_string()
+    )
 }
 
 #[tauri::command]
 pub fn restore_network_defaults() -> Result<String, String> {
-    let run_reg = |args: &[&str]| {
-        let _ = hidden_cmd("reg").args(args).output();
-    };
-
-    // Valores por defecto de Windows 10 en Tcpip\ServiceProvider
+    // Restaurar Tcpip\ServiceProvider por defecto de Windows
     let sp = r"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\ServiceProvider";
-    run_reg(&["add", sp, "/v", "Class", "/t", "REG_DWORD", "/d", "8", "/f"]);
-    run_reg(&[
-        "add",
-        sp,
-        "/v",
-        "LocalPriority",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "499",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        sp,
-        "/v",
-        "HostsPriority",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "500",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        sp,
-        "/v",
-        "DnsPriority",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "2000",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        sp,
-        "/v",
-        "NetbtPriority",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "2001",
-        "/f",
-    ]);
+    let _ = hidden_cmd("reg")
+        .args(["add", sp, "/v", "Class", "/t", "REG_DWORD", "/d", "8", "/f"])
+        .output();
+    let _ = hidden_cmd("reg")
+        .args(["add", sp, "/v", "DnsPriority", "/t", "REG_DWORD", "/d", "2000", "/f"])
+        .output();
+    let _ = hidden_cmd("reg")
+        .args(["add", sp, "/v", "HostsPriority", "/t", "REG_DWORD", "/d", "500", "/f"])
+        .output();
+    let _ = hidden_cmd("reg")
+        .args(["add", sp, "/v", "LocalPriority", "/t", "REG_DWORD", "/d", "499", "/f"])
+        .output();
+    let _ = hidden_cmd("reg")
+        .args(["add", sp, "/v", "NetbtPriority", "/t", "REG_DWORD", "/d", "2001", "/f"])
+        .output();
 
-    // Eliminar política QoS de Fortnite si existe
-    run_reg(&[
-        "delete",
-        r"HKLM\SOFTWARE\Policies\Microsoft\Windows\QoS\Fortnite",
-        "/f",
-    ]);
+    // Eliminar política QoS vieja y restaurar NetworkThrottlingIndex estable
+    let _ = hidden_cmd("reg")
+        .args(["delete", r"HKLM\SOFTWARE\Policies\Microsoft\Windows\QoS\Fortnite", "/f"])
+        .output();
+    let _ = hidden_cmd("reg")
+        .args([
+            "add",
+            r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile",
+            "/v",
+            "NetworkThrottlingIndex",
+            "/t",
+            "REG_DWORD",
+            "/d",
+            "10",
+            "/f",
+        ])
+        .output();
 
-    Ok("Ajustes de red restaurados a los valores por defecto.".to_string())
+    // Restaurar TCP estándar y ahorro de energía en adaptadores físicos
+    let _ = hidden_cmd("netsh")
+        .args(["int", "tcp", "set", "global", "autotuninglevel=normal"])
+        .output();
+    let _ = hidden_cmd("netsh").args(["int", "tcp", "set", "global", "rss=enabled"]).output();
+    let _ = hidden_cmd("powercfg")
+        .args([
+            "/setacvalueindex",
+            "SCHEME_CURRENT",
+            "19cbb8fa-5279-450e-9fac-8a3d5fedd0c1",
+            "12bbebe6-58d6-4636-95bb-3217ef867c1a",
+            "0",
+        ])
+        .output();
+    let _ = hidden_cmd("powercfg").args(["/setactive", "SCHEME_CURRENT"]).output();
+
+    let ps =
+        r#"
+Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' } | ForEach-Object {
+    Enable-NetAdapterPowerManagement -Name $_.Name -ErrorAction SilentlyContinue
+}
+ipconfig /flushdns | Out-Null
+"#;
+    let _ = hidden_cmd("powershell")
+        .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", ps])
+        .output();
+
+    Ok("Valores de red restaurados correctamente.".to_string())
+}
+
+#[tauri::command]
+pub async fn optimize_lan_network() -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let sp = r"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\ServiceProvider";
+        let _ = hidden_cmd("reg")
+            .args(["add", sp, "/v", "Class", "/t", "REG_DWORD", "/d", "8", "/f"])
+            .output();
+        let _ = hidden_cmd("reg")
+            .args(["add", sp, "/v", "DnsPriority", "/t", "REG_DWORD", "/d", "6", "/f"])
+            .output();
+        let _ = hidden_cmd("reg")
+            .args(["add", sp, "/v", "HostsPriority", "/t", "REG_DWORD", "/d", "5", "/f"])
+            .output();
+        let _ = hidden_cmd("reg")
+            .args(["add", sp, "/v", "LocalPriority", "/t", "REG_DWORD", "/d", "4", "/f"])
+            .output();
+        let _ = hidden_cmd("reg")
+            .args(["add", sp, "/v", "NetbtPriority", "/t", "REG_DWORD", "/d", "7", "/f"])
+            .output();
+
+        // Estabilidad TCP y velocidad completa (sin DSCP 46 ni NetworkThrottlingIndex extremo)
+        let _ = hidden_cmd("netsh")
+            .args(["int", "tcp", "set", "global", "autotuninglevel=normal"])
+            .output();
+        let _ = hidden_cmd("netsh").args(["int", "tcp", "set", "global", "rss=enabled"]).output();
+        let _ = hidden_cmd("reg")
+            .args(["delete", r"HKLM\SOFTWARE\Policies\Microsoft\Windows\QoS\Fortnite", "/f"])
+            .output();
+        let _ = hidden_cmd("reg")
+            .args([
+                "add",
+                r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile",
+                "/v",
+                "NetworkThrottlingIndex",
+                "/t",
+                "REG_DWORD",
+                "/d",
+                "10",
+                "/f",
+            ])
+            .output();
+
+        let ps = r#"
+$adapters = @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue |
+    Where-Object {
+        $_.Status -eq 'Up' -and (
+            $_.PhysicalMediaType -match '802\.3|Ethernet' -or
+            $_.MediaType -match '802\.3' -or
+            $_.InterfaceDescription -match 'Ethernet|Gigabit|PCIe.*GbE|LAN'
+        )
+    })
+$names = @()
+foreach ($a in $adapters) {
+    $name = $a.Name
+    $names += $name
+    Disable-NetAdapterPowerManagement -Name $name -ErrorAction SilentlyContinue
+    Get-NetAdapterAdvancedProperty -Name $name -ErrorAction SilentlyContinue |
+        Where-Object { $_.DisplayName -match 'Energy.*Efficient|Green Ethernet|Gigabit Lite|Power Saving|Ahorro de energ' } |
+        ForEach-Object {
+            Set-NetAdapterAdvancedProperty -Name $name -DisplayName $_.DisplayName -RegistryValue 0 -NoRestart -ErrorAction SilentlyContinue
+        }
+}
+ipconfig /flushdns | Out-Null
+$names -join ', '
+"#;
+
+        let out = hidden_cmd("powershell")
+            .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", ps])
+            .output()
+            .map_err(|e| format!("Error optimizando LAN: {}", e))?;
+        let names = String::from_utf8_lossy(&out.stdout).trim().to_string();
+
+        if names.is_empty() {
+            Ok("No se detectó un cable Ethernet activo. Ajustes TCP seguros aplicados.".to_string())
+        } else {
+            Ok(format!("LAN optimizada en ({}): ahorro de energía y EEE desactivados, TCP normal y RSS activo.", names))
+        }
+    })
+    .await
+    .map_err(|e| format!("Error de hilo: {}", e))?
+}
+
+#[tauri::command]
+pub async fn optimize_wifi_network() -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let sp = r"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\ServiceProvider";
+        let _ = hidden_cmd("reg")
+            .args(["add", sp, "/v", "Class", "/t", "REG_DWORD", "/d", "8", "/f"])
+            .output();
+        let _ = hidden_cmd("reg")
+            .args(["add", sp, "/v", "DnsPriority", "/t", "REG_DWORD", "/d", "6", "/f"])
+            .output();
+        let _ = hidden_cmd("reg")
+            .args(["add", sp, "/v", "HostsPriority", "/t", "REG_DWORD", "/d", "5", "/f"])
+            .output();
+        let _ = hidden_cmd("reg")
+            .args(["add", sp, "/v", "LocalPriority", "/t", "REG_DWORD", "/d", "4", "/f"])
+            .output();
+        let _ = hidden_cmd("reg")
+            .args(["add", sp, "/v", "NetbtPriority", "/t", "REG_DWORD", "/d", "7", "/f"])
+            .output();
+
+        // Estabilidad TCP y velocidad completa
+        let _ = hidden_cmd("netsh")
+            .args(["int", "tcp", "set", "global", "autotuninglevel=normal"])
+            .output();
+        let _ = hidden_cmd("netsh").args(["int", "tcp", "set", "global", "rss=enabled"]).output();
+        let _ = hidden_cmd("reg")
+            .args(["delete", r"HKLM\SOFTWARE\Policies\Microsoft\Windows\QoS\Fortnite", "/f"])
+            .output();
+        let _ = hidden_cmd("reg")
+            .args([
+                "add",
+                r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile",
+                "/v",
+                "NetworkThrottlingIndex",
+                "/t",
+                "REG_DWORD",
+                "/d",
+                "10",
+                "/f",
+            ])
+            .output();
+
+        // Wi-Fi en Máximo Rendimiento (solo enchufado, para cuidar la batería en laptops)
+        let _ = hidden_cmd("powercfg")
+            .args([
+                "/setacvalueindex",
+                "SCHEME_CURRENT",
+                "19cbb8fa-5279-450e-9fac-8a3d5fedd0c1",
+                "12bbebe6-58d6-4636-95bb-3217ef867c1a",
+                "0",
+            ])
+            .output();
+        let _ = hidden_cmd("powercfg").args(["/setactive", "SCHEME_CURRENT"]).output();
+
+        let ps = r#"
+$adapters = @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue |
+    Where-Object {
+        $_.Status -eq 'Up' -and (
+            $_.PhysicalMediaType -match '802\.11|Wireless|Wi-Fi' -or
+            $_.MediaType -match '802\.11' -or
+            $_.InterfaceDescription -match 'Wi-Fi|Wireless|802\.11|WLAN'
+        )
+    })
+$names = @()
+foreach ($a in $adapters) {
+    $name = $a.Name
+    $names += $name
+    Disable-NetAdapterPowerManagement -Name $name -ErrorAction SilentlyContinue
+    Get-NetAdapterAdvancedProperty -Name $name -ErrorAction SilentlyContinue |
+        Where-Object { $_.DisplayName -match 'Power Saving|Ahorro de energ|MIMO Power Save' } |
+        ForEach-Object {
+            Set-NetAdapterAdvancedProperty -Name $name -DisplayName $_.DisplayName -RegistryValue 0 -NoRestart -ErrorAction SilentlyContinue
+        }
+}
+ipconfig /flushdns | Out-Null
+$names -join ', '
+"#;
+
+        let out = hidden_cmd("powershell")
+            .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", ps])
+            .output()
+            .map_err(|e| format!("Error optimizando Wi-Fi: {}", e))?;
+        let names = String::from_utf8_lossy(&out.stdout).trim().to_string();
+
+        if names.is_empty() {
+            Ok("No se detectó una red Wi-Fi activa. Plan de energía y TCP seguros aplicados.".to_string())
+        } else {
+            Ok(format!("Wi-Fi optimizado en ({}): Máximo Rendimiento, sin ahorro de energía y TCP estable.", names))
+        }
+    })
+    .await
+    .map_err(|e| format!("Error de hilo: {}", e))?
 }
 
 #[tauri::command]
@@ -965,18 +1089,9 @@ pub fn apply_svchost_tweak() -> Result<String, String> {
     let key = r"HKLM\SYSTEM\ControlSet001\Control";
     let val = ram_kb.to_string();
 
-    let out = std::process::Command::new("reg")
-        .args([
-            "add",
-            key,
-            "/v",
-            "SvcHostSplitThresholdInKB",
-            "/t",
-            "REG_DWORD",
-            "/d",
-            &val,
-            "/f",
-        ])
+    let out = std::process::Command
+        ::new("reg")
+        .args(["add", key, "/v", "SvcHostSplitThresholdInKB", "/t", "REG_DWORD", "/d", &val, "/f"])
         .output()
         .map_err(|e| format!("Error ejecutando reg: {}", e))?;
 
@@ -985,15 +1100,13 @@ pub fn apply_svchost_tweak() -> Result<String, String> {
     }
 
     let ram_gb = ((ram_kb as f64) / 1024.0 / 1024.0).round();
-    Ok(format!(
-        "SvcHost ajustado a tu RAM (~{} GB). Reinicia para aplicar.",
-        ram_gb
-    ))
+    Ok(format!("SvcHost ajustado a tu RAM (~{} GB). Reinicia para aplicar.", ram_gb))
 }
 
 #[tauri::command]
 pub fn restore_svchost_default() -> Result<String, String> {
-    let out = std::process::Command::new("reg")
+    let out = std::process::Command
+        ::new("reg")
         .args([
             "add",
             r"HKLM\SYSTEM\ControlSet001\Control",
@@ -1022,72 +1135,84 @@ pub fn apply_privacy_tweaks(explorer_this_pc: bool, clear_recent: bool) -> Resul
     };
 
     // Publicidad, Bing/Cortana en Inicio y sugerencias silenciosas
-    run_reg(&[
-        "add",
-        r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo",
-        "/v",
-        "Enabled",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "0",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        r"HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search",
-        "/v",
-        "AllowCortana",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "0",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        r"HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search",
-        "/v",
-        "DisableWebSearch",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "1",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        r"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search",
-        "/v",
-        "BingSearchEnabled",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "0",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        r"HKCU\Software\Microsoft\Siuf\Rules",
-        "/v",
-        "PeriodInNanoSeconds",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "0",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        r"HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent",
-        "/v",
-        "DisableWindowsConsumerFeatures",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "1",
-        "/f",
-    ]);
+    run_reg(
+        &[
+            "add",
+            r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo",
+            "/v",
+            "Enabled",
+            "/t",
+            "REG_DWORD",
+            "/d",
+            "0",
+            "/f",
+        ]
+    );
+    run_reg(
+        &[
+            "add",
+            r"HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search",
+            "/v",
+            "AllowCortana",
+            "/t",
+            "REG_DWORD",
+            "/d",
+            "0",
+            "/f",
+        ]
+    );
+    run_reg(
+        &[
+            "add",
+            r"HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search",
+            "/v",
+            "DisableWebSearch",
+            "/t",
+            "REG_DWORD",
+            "/d",
+            "1",
+            "/f",
+        ]
+    );
+    run_reg(
+        &[
+            "add",
+            r"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search",
+            "/v",
+            "BingSearchEnabled",
+            "/t",
+            "REG_DWORD",
+            "/d",
+            "0",
+            "/f",
+        ]
+    );
+    run_reg(
+        &[
+            "add",
+            r"HKCU\Software\Microsoft\Siuf\Rules",
+            "/v",
+            "PeriodInNanoSeconds",
+            "/t",
+            "REG_DWORD",
+            "/d",
+            "0",
+            "/f",
+        ]
+    );
+    run_reg(
+        &[
+            "add",
+            r"HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent",
+            "/v",
+            "DisableWindowsConsumerFeatures",
+            "/t",
+            "REG_DWORD",
+            "/d",
+            "1",
+            "/f",
+        ]
+    );
 
     for name in [
         "ContentDeliveryAllowed",
@@ -1097,62 +1222,71 @@ pub fn apply_privacy_tweaks(explorer_this_pc: bool, clear_recent: bool) -> Resul
         "SilentInstalledAppsEnabled",
         "SystemPaneSuggestionsEnabled",
     ] {
-        run_reg(&[
+        run_reg(
+            &[
+                "add",
+                r"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager",
+                "/v",
+                name,
+                "/t",
+                "REG_DWORD",
+                "/d",
+                "0",
+                "/f",
+            ]
+        );
+    }
+
+    // Telemetría básica y barra de Personas
+    run_reg(
+        &[
             "add",
-            r"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager",
+            r"HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection",
             "/v",
-            name,
+            "AllowTelemetry",
             "/t",
             "REG_DWORD",
             "/d",
             "0",
             "/f",
-        ]);
-    }
-
-    // Telemetría básica y barra de Personas
-    run_reg(&[
-        "add",
-        r"HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection",
-        "/v",
-        "AllowTelemetry",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "0",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        r"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced\People",
-        "/v",
-        "PeopleBand",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "0",
-        "/f",
-    ]);
-
-    // Explorador en "Este equipo"
-    if explorer_this_pc {
-        run_reg(&[
+        ]
+    );
+    run_reg(
+        &[
             "add",
-            r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced",
+            r"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced\People",
             "/v",
-            "LaunchTo",
+            "PeopleBand",
             "/t",
             "REG_DWORD",
             "/d",
-            "1",
+            "0",
             "/f",
-        ]);
+        ]
+    );
+
+    // Explorador en "Este equipo"
+    if explorer_this_pc {
+        run_reg(
+            &[
+                "add",
+                r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced",
+                "/v",
+                "LaunchTo",
+                "/t",
+                "REG_DWORD",
+                "/d",
+                "1",
+                "/f",
+            ]
+        );
     }
 
     // Limpiar historial de archivos recientes
     if clear_recent {
         if let Ok(appdata) = std::env::var("APPDATA") {
-            let dir = std::path::Path::new(&appdata)
+            let dir = std::path::Path
+                ::new(&appdata)
                 .join("Microsoft")
                 .join("Windows")
                 .join("Recent")
@@ -1160,7 +1294,9 @@ pub fn apply_privacy_tweaks(explorer_this_pc: bool, clear_recent: bool) -> Resul
             if let Ok(entries) = std::fs::read_dir(dir) {
                 for entry in entries.flatten() {
                     let path = entry.path();
-                    if path.extension().and_then(|s| s.to_str()) == Some("automaticDestinations-ms")
+                    if
+                        path.extension().and_then(|s| s.to_str()) ==
+                        Some("automaticDestinations-ms")
                     {
                         let _ = std::fs::remove_file(path);
                     }
@@ -1178,67 +1314,81 @@ pub fn restore_privacy_defaults() -> Result<String, String> {
         let _ = hidden_cmd("reg").args(args).output();
     };
 
-    run_reg(&[
-        "add",
-        r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo",
-        "/v",
-        "Enabled",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "1",
-        "/f",
-    ]);
-    run_reg(&[
-        "delete",
-        r"HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search",
-        "/v",
-        "AllowCortana",
-        "/f",
-    ]);
-    run_reg(&[
-        "delete",
-        r"HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search",
-        "/v",
-        "DisableWebSearch",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        r"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search",
-        "/v",
-        "BingSearchEnabled",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "1",
-        "/f",
-    ]);
-    run_reg(&[
-        "delete",
-        r"HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent",
-        "/v",
-        "DisableWindowsConsumerFeatures",
-        "/f",
-    ]);
-    run_reg(&[
-        "delete",
-        r"HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection",
-        "/v",
-        "AllowTelemetry",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced",
-        "/v",
-        "LaunchTo",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "2",
-        "/f",
-    ]);
+    run_reg(
+        &[
+            "add",
+            r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo",
+            "/v",
+            "Enabled",
+            "/t",
+            "REG_DWORD",
+            "/d",
+            "1",
+            "/f",
+        ]
+    );
+    run_reg(
+        &[
+            "delete",
+            r"HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search",
+            "/v",
+            "AllowCortana",
+            "/f",
+        ]
+    );
+    run_reg(
+        &[
+            "delete",
+            r"HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search",
+            "/v",
+            "DisableWebSearch",
+            "/f",
+        ]
+    );
+    run_reg(
+        &[
+            "add",
+            r"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search",
+            "/v",
+            "BingSearchEnabled",
+            "/t",
+            "REG_DWORD",
+            "/d",
+            "1",
+            "/f",
+        ]
+    );
+    run_reg(
+        &[
+            "delete",
+            r"HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent",
+            "/v",
+            "DisableWindowsConsumerFeatures",
+            "/f",
+        ]
+    );
+    run_reg(
+        &[
+            "delete",
+            r"HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection",
+            "/v",
+            "AllowTelemetry",
+            "/f",
+        ]
+    );
+    run_reg(
+        &[
+            "add",
+            r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced",
+            "/v",
+            "LaunchTo",
+            "/t",
+            "REG_DWORD",
+            "/d",
+            "2",
+            "/f",
+        ]
+    );
 
     Ok("Privacidad y Explorador restaurados por defecto.".to_string())
 }
@@ -1251,124 +1401,27 @@ pub fn apply_input_lag_tweaks(disable_mouse_accel: bool) -> Result<String, Strin
 
     // Teclado (sin tocar Bloq Num)
     let kb = r"HKCU\Control Panel\Keyboard";
-    run_reg(&[
-        "add",
-        kb,
-        "/v",
-        "KeyboardDelay",
-        "/t",
-        "REG_SZ",
-        "/d",
-        "0",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        kb,
-        "/v",
-        "KeyboardSpeed",
-        "/t",
-        "REG_SZ",
-        "/d",
-        "31",
-        "/f",
-    ]);
+    run_reg(&["add", kb, "/v", "KeyboardDelay", "/t", "REG_SZ", "/d", "0", "/f"]);
+    run_reg(&["add", kb, "/v", "KeyboardSpeed", "/t", "REG_SZ", "/d", "31", "/f"]);
 
     let kb_resp = r"HKCU\Control Panel\Accessibility\Keyboard Response";
-    run_reg(&[
-        "add",
-        kb_resp,
-        "/v",
-        "Flags",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "0",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        kb_resp,
-        "/v",
-        "DelayBeforeAcceptance",
-        "/t",
-        "REG_SZ",
-        "/d",
-        "0",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        kb_resp,
-        "/v",
-        "Last BounceKey Setting",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "0",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        kb_resp,
-        "/v",
-        "Last Valid Delay",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "0",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        kb_resp,
-        "/v",
-        "Last Valid Repeat",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "0",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        kb_resp,
-        "/v",
-        "Last Valid Wait",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "0",
-        "/f",
-    ]);
+    run_reg(&["add", kb_resp, "/v", "Flags", "/t", "REG_DWORD", "/d", "0", "/f"]);
+    run_reg(&["add", kb_resp, "/v", "DelayBeforeAcceptance", "/t", "REG_SZ", "/d", "0", "/f"]);
+    run_reg(&["add", kb_resp, "/v", "Last BounceKey Setting", "/t", "REG_DWORD", "/d", "0", "/f"]);
+    run_reg(&["add", kb_resp, "/v", "Last Valid Delay", "/t", "REG_DWORD", "/d", "0", "/f"]);
+    run_reg(&["add", kb_resp, "/v", "Last Valid Repeat", "/t", "REG_DWORD", "/d", "0", "/f"]);
+    run_reg(&["add", kb_resp, "/v", "Last Valid Wait", "/t", "REG_DWORD", "/d", "0", "/f"]);
 
     // Tolerancia de latencia del monitor (DXGKrnl)
     let dxg = r"HKLM\SYSTEM\CurrentControlSet\Services\DXGKrnl";
-    run_reg(&[
-        "add",
-        dxg,
-        "/v",
-        "MonitorLatencyTolerance",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "0",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        dxg,
-        "/v",
-        "MonitorRefreshLatencyTolerance",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "0",
-        "/f",
-    ]);
+    run_reg(&["add", dxg, "/v", "MonitorLatencyTolerance", "/t", "REG_DWORD", "/d", "0", "/f"]);
+    run_reg(
+        &["add", dxg, "/v", "MonitorRefreshLatencyTolerance", "/t", "REG_DWORD", "/d", "0", "/f"]
+    );
 
     // Desactivar suspensión selectiva USB en el plan activo
-    let _ = std::process::Command::new("powercfg")
+    let _ = std::process::Command
+        ::new("powercfg")
         .args([
             "-setacvalueindex",
             "SCHEME_CURRENT",
@@ -1377,51 +1430,18 @@ pub fn apply_input_lag_tweaks(disable_mouse_accel: bool) -> Result<String, Strin
             "0",
         ])
         .output();
-    let _ = hidden_cmd("powercfg")
-        .args(["-setactive", "SCHEME_CURRENT"])
-        .output();
+    let _ = hidden_cmd("powercfg").args(["-setactive", "SCHEME_CURRENT"]).output();
 
     // Opcional: quitar aceleración del mouse ("Mejorar precisión del puntero")
     if disable_mouse_accel {
         let mouse = r"HKCU\Control Panel\Mouse";
-        run_reg(&[
-            "add",
-            mouse,
-            "/v",
-            "MouseSpeed",
-            "/t",
-            "REG_SZ",
-            "/d",
-            "0",
-            "/f",
-        ]);
-        run_reg(&[
-            "add",
-            mouse,
-            "/v",
-            "MouseThreshold1",
-            "/t",
-            "REG_SZ",
-            "/d",
-            "0",
-            "/f",
-        ]);
-        run_reg(&[
-            "add",
-            mouse,
-            "/v",
-            "MouseThreshold2",
-            "/t",
-            "REG_SZ",
-            "/d",
-            "0",
-            "/f",
-        ]);
+        run_reg(&["add", mouse, "/v", "MouseSpeed", "/t", "REG_SZ", "/d", "0", "/f"]);
+        run_reg(&["add", mouse, "/v", "MouseThreshold1", "/t", "REG_SZ", "/d", "0", "/f"]);
+        run_reg(&["add", mouse, "/v", "MouseThreshold2", "/t", "REG_SZ", "/d", "0", "/f"]);
     }
 
     Ok(
-        "Ajustes de baja latencia aplicados (reinicia o cierra sesión para teclado/mouse)."
-            .to_string(),
+        "Ajustes de baja latencia aplicados (reinicia o cierra sesión para teclado/mouse).".to_string()
     )
 }
 
@@ -1432,47 +1452,18 @@ pub fn restore_input_lag_defaults() -> Result<String, String> {
     };
 
     let kb = r"HKCU\Control Panel\Keyboard";
-    run_reg(&[
-        "add",
-        kb,
-        "/v",
-        "KeyboardDelay",
-        "/t",
-        "REG_SZ",
-        "/d",
-        "1",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        kb,
-        "/v",
-        "KeyboardSpeed",
-        "/t",
-        "REG_SZ",
-        "/d",
-        "31",
-        "/f",
-    ]);
+    run_reg(&["add", kb, "/v", "KeyboardDelay", "/t", "REG_SZ", "/d", "1", "/f"]);
+    run_reg(&["add", kb, "/v", "KeyboardSpeed", "/t", "REG_SZ", "/d", "31", "/f"]);
 
     let kb_resp = r"HKCU\Control Panel\Accessibility\Keyboard Response";
-    run_reg(&[
-        "add",
-        kb_resp,
-        "/v",
-        "Flags",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        "126",
-        "/f",
-    ]);
+    run_reg(&["add", kb_resp, "/v", "Flags", "/t", "REG_DWORD", "/d", "126", "/f"]);
 
     let dxg = r"HKLM\SYSTEM\CurrentControlSet\Services\DXGKrnl";
     run_reg(&["delete", dxg, "/v", "MonitorLatencyTolerance", "/f"]);
     run_reg(&["delete", dxg, "/v", "MonitorRefreshLatencyTolerance", "/f"]);
 
-    let _ = std::process::Command::new("powercfg")
+    let _ = std::process::Command
+        ::new("powercfg")
         .args([
             "-setacvalueindex",
             "SCHEME_CURRENT",
@@ -1481,44 +1472,12 @@ pub fn restore_input_lag_defaults() -> Result<String, String> {
             "1",
         ])
         .output();
-    let _ = hidden_cmd("powercfg")
-        .args(["-setactive", "SCHEME_CURRENT"])
-        .output();
+    let _ = hidden_cmd("powercfg").args(["-setactive", "SCHEME_CURRENT"]).output();
 
     let mouse = r"HKCU\Control Panel\Mouse";
-    run_reg(&[
-        "add",
-        mouse,
-        "/v",
-        "MouseSpeed",
-        "/t",
-        "REG_SZ",
-        "/d",
-        "1",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        mouse,
-        "/v",
-        "MouseThreshold1",
-        "/t",
-        "REG_SZ",
-        "/d",
-        "6",
-        "/f",
-    ]);
-    run_reg(&[
-        "add",
-        mouse,
-        "/v",
-        "MouseThreshold2",
-        "/t",
-        "REG_SZ",
-        "/d",
-        "10",
-        "/f",
-    ]);
+    run_reg(&["add", mouse, "/v", "MouseSpeed", "/t", "REG_SZ", "/d", "1", "/f"]);
+    run_reg(&["add", mouse, "/v", "MouseThreshold1", "/t", "REG_SZ", "/d", "6", "/f"]);
+    run_reg(&["add", mouse, "/v", "MouseThreshold2", "/t", "REG_SZ", "/d", "10", "/f"]);
 
     Ok("Ajustes de teclado, monitor, USB y mouse restaurados por defecto.".to_string())
 }
@@ -1531,33 +1490,15 @@ pub fn apply_mpo_hags(disable_mpo: bool, enable_hags: bool) -> Result<String, St
     };
 
     if disable_mpo {
-        run_reg(&[
-            "add",
-            key,
-            "/v",
-            "DisableMultiplaneOverlay",
-            "/t",
-            "REG_DWORD",
-            "/d",
-            "1",
-            "/f",
-        ]);
+        run_reg(
+            &["add", key, "/v", "DisableMultiplaneOverlay", "/t", "REG_DWORD", "/d", "1", "/f"]
+        );
     } else {
         run_reg(&["delete", key, "/v", "DisableMultiplaneOverlay", "/f"]);
     }
 
     let hags = if enable_hags { "2" } else { "1" };
-    run_reg(&[
-        "add",
-        key,
-        "/v",
-        "HwSchMode",
-        "/t",
-        "REG_DWORD",
-        "/d",
-        hags,
-        "/f",
-    ]);
+    run_reg(&["add", key, "/v", "HwSchMode", "/t", "REG_DWORD", "/d", hags, "/f"]);
 
     Ok("Ajustes de pantalla/GPU aplicados. Reinicia para que surtan efecto.".to_string())
 }
@@ -1568,12 +1509,107 @@ pub async fn apply_extra_gaming_tweaks(
     disable_power_throttling: bool,
     disable_transparency: bool,
     limit_defender_cpu: bool,
-    disable_fso: bool,
+    disable_fso: bool
 ) -> Result<String, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let mut applied: Vec<&str> = Vec::new();
+    tauri::async_runtime
+        ::spawn_blocking(move || {
+            let mut applied: Vec<&str> = Vec::new();
 
-        if disable_bg_apps {
+            if disable_bg_apps {
+                let _ = hidden_cmd("reg")
+                    .args([
+                        "add",
+                        r"HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications",
+                        "/v",
+                        "GlobalUserDisabled",
+                        "/t",
+                        "REG_DWORD",
+                        "/d",
+                        "1",
+                        "/f",
+                    ])
+                    .output();
+                applied.push("Apps en segundo plano Off");
+            }
+
+            if disable_power_throttling {
+                let _ = hidden_cmd("reg")
+                    .args([
+                        "add",
+                        r"HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling",
+                        "/v",
+                        "PowerThrottlingOff",
+                        "/t",
+                        "REG_DWORD",
+                        "/d",
+                        "1",
+                        "/f",
+                    ])
+                    .output();
+                applied.push("Power Throttling Off");
+            }
+
+            if disable_transparency {
+                let _ = hidden_cmd("reg")
+                    .args([
+                        "add",
+                        r"HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+                        "/v",
+                        "EnableTransparency",
+                        "/t",
+                        "REG_DWORD",
+                        "/d",
+                        "0",
+                        "/f",
+                    ])
+                    .output();
+                applied.push("Transparencias Off");
+            }
+
+            if limit_defender_cpu {
+                let _ = hidden_cmd("powershell")
+                    .args([
+                        "-NoProfile",
+                        "-NonInteractive",
+                        "-WindowStyle",
+                        "Hidden",
+                        "-Command",
+                        "Set-MpPreference -ScanAvgCPULoadFactor 30 -ErrorAction SilentlyContinue",
+                    ])
+                    .output();
+                applied.push("Defender máx 30% CPU");
+            }
+
+            if disable_fso {
+                let _ = hidden_cmd("reg")
+                    .args([
+                        "add",
+                        r"HKCU\System\GameConfigStore",
+                        "/v",
+                        "GameDVR_FSEBehavior",
+                        "/t",
+                        "REG_DWORD",
+                        "/d",
+                        "2",
+                        "/f",
+                    ])
+                    .output();
+                applied.push("FSO desactivado");
+            }
+
+            if applied.is_empty() {
+                return Ok("No seleccionaste ninguna opción.".to_string());
+            }
+
+            Ok(format!("Aplicado: {}.", applied.join(", ")))
+        }).await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn restore_extra_gaming_tweaks() -> Result<String, String> {
+    tauri::async_runtime
+        ::spawn_blocking(move || {
             let _ = hidden_cmd("reg")
                 .args([
                     "add",
@@ -1583,14 +1619,11 @@ pub async fn apply_extra_gaming_tweaks(
                     "/t",
                     "REG_DWORD",
                     "/d",
-                    "1",
+                    "0",
                     "/f",
                 ])
                 .output();
-            applied.push("Apps en segundo plano Off");
-        }
 
-        if disable_power_throttling {
             let _ = hidden_cmd("reg")
                 .args([
                     "add",
@@ -1600,14 +1633,11 @@ pub async fn apply_extra_gaming_tweaks(
                     "/t",
                     "REG_DWORD",
                     "/d",
-                    "1",
+                    "0",
                     "/f",
                 ])
                 .output();
-            applied.push("Power Throttling Off");
-        }
 
-        if disable_transparency {
             let _ = hidden_cmd("reg")
                 .args([
                     "add",
@@ -1617,14 +1647,11 @@ pub async fn apply_extra_gaming_tweaks(
                     "/t",
                     "REG_DWORD",
                     "/d",
-                    "0",
+                    "1",
                     "/f",
                 ])
                 .output();
-            applied.push("Transparencias Off");
-        }
 
-        if limit_defender_cpu {
             let _ = hidden_cmd("powershell")
                 .args([
                     "-NoProfile",
@@ -1632,13 +1659,10 @@ pub async fn apply_extra_gaming_tweaks(
                     "-WindowStyle",
                     "Hidden",
                     "-Command",
-                    "Set-MpPreference -ScanAvgCPULoadFactor 30 -ErrorAction SilentlyContinue",
+                    "Set-MpPreference -ScanAvgCPULoadFactor 50 -ErrorAction SilentlyContinue",
                 ])
                 .output();
-            applied.push("Defender máx 30% CPU");
-        }
 
-        if disable_fso {
             let _ = hidden_cmd("reg")
                 .args([
                     "add",
@@ -1648,97 +1672,14 @@ pub async fn apply_extra_gaming_tweaks(
                     "/t",
                     "REG_DWORD",
                     "/d",
-                    "2",
+                    "0",
                     "/f",
                 ])
                 .output();
-            applied.push("FSO desactivado");
-        }
 
-        if applied.is_empty() {
-            return Ok("No seleccionaste ninguna opción.".to_string());
-        }
-
-        Ok(format!("Aplicado: {}.", applied.join(", ")))
-    })
-    .await
-    .map_err(|e| e.to_string())?
-}
-
-#[tauri::command]
-pub async fn restore_extra_gaming_tweaks() -> Result<String, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let _ = hidden_cmd("reg")
-            .args([
-                "add",
-                r"HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications",
-                "/v",
-                "GlobalUserDisabled",
-                "/t",
-                "REG_DWORD",
-                "/d",
-                "0",
-                "/f",
-            ])
-            .output();
-
-        let _ = hidden_cmd("reg")
-            .args([
-                "add",
-                r"HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling",
-                "/v",
-                "PowerThrottlingOff",
-                "/t",
-                "REG_DWORD",
-                "/d",
-                "0",
-                "/f",
-            ])
-            .output();
-
-        let _ = hidden_cmd("reg")
-            .args([
-                "add",
-                r"HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
-                "/v",
-                "EnableTransparency",
-                "/t",
-                "REG_DWORD",
-                "/d",
-                "1",
-                "/f",
-            ])
-            .output();
-
-        let _ = hidden_cmd("powershell")
-            .args([
-                "-NoProfile",
-                "-NonInteractive",
-                "-WindowStyle",
-                "Hidden",
-                "-Command",
-                "Set-MpPreference -ScanAvgCPULoadFactor 50 -ErrorAction SilentlyContinue",
-            ])
-            .output();
-
-        let _ = hidden_cmd("reg")
-            .args([
-                "add",
-                r"HKCU\System\GameConfigStore",
-                "/v",
-                "GameDVR_FSEBehavior",
-                "/t",
-                "REG_DWORD",
-                "/d",
-                "0",
-                "/f",
-            ])
-            .output();
-
-        Ok("✓ Valores extra de Windows restaurados a fábrica.".to_string())
-    })
-    .await
-    .map_err(|e| e.to_string())?
+            Ok("✓ Valores extra de Windows restaurados a fábrica.".to_string())
+        }).await
+        .map_err(|e| e.to_string())?
 }
 
 #[derive(serde::Serialize)]
@@ -1754,10 +1695,7 @@ pub struct TweaksState {
 }
 
 fn read_reg_dword(key: &str, value_name: &str) -> Option<u32> {
-    let out = hidden_cmd("reg")
-        .args(["query", key, "/v", value_name])
-        .output()
-        .ok()?;
+    let out = hidden_cmd("reg").args(["query", key, "/v", value_name]).output().ok()?;
     if !out.status.success() {
         return None;
     }
@@ -1776,63 +1714,66 @@ fn read_reg_dword(key: &str, value_name: &str) -> Option<u32> {
 
 #[tauri::command]
 pub async fn get_tweaks_state() -> Result<TweaksState, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let low_latency = read_reg_dword(
-            r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile",
-            "SystemResponsiveness",
-        )
-        .map(|v| v <= 10)
-        .unwrap_or(false);
+    tauri::async_runtime
+        ::spawn_blocking(move || {
+            let low_latency = read_reg_dword(
+                r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile",
+                "SystemResponsiveness"
+            )
+                .map(|v| v <= 10)
+                .unwrap_or(false);
 
-        let disable_mpo = read_reg_dword(r"HKLM\SOFTWARE\Microsoft\Windows\Dwm", "OverlayTestMode")
-            .map(|v| v == 5)
-            .unwrap_or(false);
+            let disable_mpo = read_reg_dword(
+                r"HKLM\SOFTWARE\Microsoft\Windows\Dwm",
+                "OverlayTestMode"
+            )
+                .map(|v| v == 5)
+                .unwrap_or(false);
 
-        let enable_hags = read_reg_dword(
-            r"HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers",
-            "HwSchMode",
-        )
-        .map(|v| v == 2)
-        .unwrap_or(false);
+            let enable_hags = read_reg_dword(
+                r"HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers",
+                "HwSchMode"
+            )
+                .map(|v| v == 2)
+                .unwrap_or(false);
 
-        let bg_apps_off = read_reg_dword(
-            r"HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications",
-            "GlobalUserDisabled",
-        )
-        .map(|v| v == 1)
-        .unwrap_or(false);
+            let bg_apps_off = read_reg_dword(
+                r"HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications",
+                "GlobalUserDisabled"
+            )
+                .map(|v| v == 1)
+                .unwrap_or(false);
 
-        let power_throttling_off = read_reg_dword(
-            r"HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling",
-            "PowerThrottlingOff",
-        )
-        .map(|v| v == 1)
-        .unwrap_or(false);
+            let power_throttling_off = read_reg_dword(
+                r"HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling",
+                "PowerThrottlingOff"
+            )
+                .map(|v| v == 1)
+                .unwrap_or(false);
 
-        let transparency_off = read_reg_dword(
-            r"HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
-            "EnableTransparency",
-        )
-        .map(|v| v == 0)
-        .unwrap_or(false);
+            let transparency_off = read_reg_dword(
+                r"HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+                "EnableTransparency"
+            )
+                .map(|v| v == 0)
+                .unwrap_or(false);
 
-        let fso_off = read_reg_dword(r"HKCU\System\GameConfigStore", "GameDVR_FSEBehavior")
-            .map(|v| v == 2)
-            .unwrap_or(false);
+            let fso_off = read_reg_dword(r"HKCU\System\GameConfigStore", "GameDVR_FSEBehavior")
+                .map(|v| v == 2)
+                .unwrap_or(false);
 
-        let high_power = get_power_plan() == "high";
+            let high_power = get_power_plan() == "high";
 
-        Ok(TweaksState {
-            low_latency,
-            disable_mpo,
-            enable_hags,
-            bg_apps_off,
-            power_throttling_off,
-            transparency_off,
-            fso_off,
-            high_power,
-        })
-    })
-    .await
-    .map_err(|e| e.to_string())?
+            Ok(TweaksState {
+                low_latency,
+                disable_mpo,
+                enable_hags,
+                bg_apps_off,
+                power_throttling_off,
+                transparency_off,
+                fso_off,
+                high_power,
+            })
+        }).await
+        .map_err(|e| e.to_string())?
 }
