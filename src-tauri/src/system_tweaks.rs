@@ -407,7 +407,7 @@ pub async fn apply_tournament_tweaks(options: TournamentOptions) -> Result<Vec<S
                 "/t",
                 "REG_DWORD",
                 "/d",
-                "0xffffffff",
+                "10",
                 "/f",
             ]
         );
@@ -1484,23 +1484,47 @@ pub fn restore_input_lag_defaults() -> Result<String, String> {
 
 #[tauri::command]
 pub fn apply_mpo_hags(disable_mpo: bool, enable_hags: bool) -> Result<String, String> {
-    let key = r"HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers";
-    let run_reg = |args: &[&str]| {
-        let _ = hidden_cmd("reg").args(args).output();
+    let dwm_key = r"HKLM\SOFTWARE\Microsoft\Windows\Dwm";
+    let gpu_key = r"HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers";
+
+    let run_reg = |args: &[&str], allow_missing: bool| -> Result<(), String> {
+        let out = hidden_cmd("reg")
+            .args(args)
+            .output()
+            .map_err(|e| format!("No se pudo ejecutar reg: {e}"))?;
+        if !out.status.success() && !allow_missing {
+            let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
+            return Err(if err.is_empty() {
+                "Acceso denegado. Ejecuta Opti Taim como administrador.".to_string()
+            } else {
+                err
+            });
+        }
+        Ok(())
     };
 
+    // MPO (clave oficial: HKLM\SOFTWARE\Microsoft\Windows\Dwm -> OverlayTestMode = 5)
     if disable_mpo {
         run_reg(
-            &["add", key, "/v", "DisableMultiplaneOverlay", "/t", "REG_DWORD", "/d", "1", "/f"]
-        );
+            &["add", dwm_key, "/v", "OverlayTestMode", "/t", "REG_DWORD", "/d", "5", "/f"],
+            false
+        )?;
     } else {
-        run_reg(&["delete", key, "/v", "DisableMultiplaneOverlay", "/f"]);
+        run_reg(&["delete", dwm_key, "/v", "OverlayTestMode", "/f"], true)?;
     }
+    // Limpia la clave antigua que no coincidía con get_tweaks_state
+    let _ = run_reg(&["delete", gpu_key, "/v", "DisableMultiplaneOverlay", "/f"], true);
 
+    // HAGS (2 = activado, 1 = desactivado por defecto)
     let hags = if enable_hags { "2" } else { "1" };
-    run_reg(&["add", key, "/v", "HwSchMode", "/t", "REG_DWORD", "/d", hags, "/f"]);
+    run_reg(
+        &["add", gpu_key, "/v", "HwSchMode", "/t", "REG_DWORD", "/d", hags, "/f"],
+        false
+    )?;
 
-    Ok("Ajustes de pantalla/GPU aplicados. Reinicia para que surtan efecto.".to_string())
+    let mpo_txt = if disable_mpo { "MPO desactivado" } else { "MPO activo (defecto)" };
+    let hags_txt = if enable_hags { "HAGS activado" } else { "HAGS desactivado (defecto)" };
+    Ok(format!("{mpo_txt} · {hags_txt}. Reinicia para que surtan efecto."))
 }
 
 #[tauri::command]
@@ -1684,13 +1708,19 @@ pub async fn restore_extra_gaming_tweaks() -> Result<String, String> {
 
 #[derive(serde::Serialize)]
 pub struct TweaksState {
+    pub game_priority: bool,
     pub low_latency: bool,
+    pub safe_services: bool,
+    pub disable_printing: bool,
     pub disable_mpo: bool,
     pub enable_hags: bool,
     pub bg_apps_off: bool,
     pub power_throttling_off: bool,
     pub transparency_off: bool,
+    pub defender_cap_on: bool,
     pub fso_off: bool,
+    pub explorer_this_pc: bool,
+    pub mouse_accel_off: bool,
     pub high_power: bool,
 }
 
@@ -1712,16 +1742,50 @@ fn read_reg_dword(key: &str, value_name: &str) -> Option<u32> {
     None
 }
 
+fn read_reg_sz(key: &str, value_name: &str) -> Option<String> {
+    let out = hidden_cmd("reg").args(["query", key, "/v", value_name]).output().ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let txt = String::from_utf8_lossy(&out.stdout);
+    for line in txt.lines() {
+        if line.contains("REG_SZ") {
+            return line.split_whitespace().last().map(|s| s.to_string());
+        }
+    }
+    None
+}
+
+fn is_service_disabled(service: &str) -> bool {
+    let out = match hidden_cmd("sc").args(["qc", service]).output() {
+        Ok(o) if o.status.success() => o,
+        _ => return false,
+    };
+    let txt = String::from_utf8_lossy(&out.stdout).to_uppercase();
+    txt.contains("DISABLED")
+}
+
 #[tauri::command]
 pub async fn get_tweaks_state() -> Result<TweaksState, String> {
     tauri::async_runtime
         ::spawn_blocking(move || {
+            let game_priority = read_reg_dword(
+                r"HKCU\System\GameConfigStore",
+                "GameDVR_Enabled"
+            )
+                .map(|v| v == 0)
+                .unwrap_or(false);
+
             let low_latency = read_reg_dword(
                 r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile",
                 "SystemResponsiveness"
             )
                 .map(|v| v <= 10)
                 .unwrap_or(false);
+
+            let safe_services = is_service_disabled("SysMain") && is_service_disabled("DiagTrack");
+
+            let disable_printing = is_service_disabled("Spooler");
 
             let disable_mpo = read_reg_dword(
                 r"HKLM\SOFTWARE\Microsoft\Windows\Dwm",
@@ -1758,20 +1822,50 @@ pub async fn get_tweaks_state() -> Result<TweaksState, String> {
                 .map(|v| v == 0)
                 .unwrap_or(false);
 
+            let defender_cap_on = read_reg_dword(
+                r"HKLM\SOFTWARE\Microsoft\Windows Defender\Scan",
+                "AvgCPULoadFactor"
+            )
+                .or_else(|| {
+                    read_reg_dword(
+                        r"HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Scan",
+                        "AvgCPULoadFactor"
+                    )
+                })
+                .map(|v| v <= 30)
+                .unwrap_or(false);
+
             let fso_off = read_reg_dword(r"HKCU\System\GameConfigStore", "GameDVR_FSEBehavior")
                 .map(|v| v == 2)
                 .unwrap_or(false);
 
+            let explorer_this_pc = read_reg_dword(
+                r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced",
+                "LaunchTo"
+            )
+                .map(|v| v == 1)
+                .unwrap_or(false);
+
+            let mouse_accel_off = read_reg_sz(r"HKCU\Control Panel\Mouse", "MouseSpeed")
+                .as_deref()
+                == Some("0");
+
             let high_power = get_power_plan() == "high";
 
             Ok(TweaksState {
+                game_priority,
                 low_latency,
+                safe_services,
+                disable_printing,
                 disable_mpo,
                 enable_hags,
                 bg_apps_off,
                 power_throttling_off,
                 transparency_off,
+                defender_cap_on,
                 fso_off,
+                explorer_this_pc,
+                mouse_accel_off,
                 high_power,
             })
         }).await

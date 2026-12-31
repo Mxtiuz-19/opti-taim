@@ -59,7 +59,8 @@ function updateHeroScore(stats) {
 }
 
 async function updateStats() {
-  if (statsLoading) return;
+  const dashView = document.getElementById("view-dashboard");
+  if (document.hidden || !dashView?.classList.contains("active") || statsLoading) return;
   statsLoading = true;
   try {
     const s = await invoke("get_system_stats");
@@ -237,7 +238,7 @@ function renderProcesses() {
 
 async function updateProcesses() {
   const procView = document.getElementById("view-processes");
-  if (!procView?.classList.contains("active") || isSelectOpen || procsLoading) return;
+  if (document.hidden || !procView?.classList.contains("active") || isSelectOpen || procsLoading) return;
 
   procsLoading = true;
   try {
@@ -307,3 +308,11 @@ document.getElementById("btn-go-processes")?.addEventListener("click", () => {
 updateStats();
 setInterval(updateStats, 2000);
 setInterval(updateProcesses, 3000);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    updateStats();
+    updateProcesses();
+  }
+});
+document.querySelector('[data-view="dashboard"]')?.addEventListener("click", updateStats);

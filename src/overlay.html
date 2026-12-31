@@ -24,7 +24,8 @@
       height: 100%;
       background: transparent;
       overflow: hidden;
-      font-family: "Segoe UI", system-ui, sans-serif;
+      font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
     .hud {
@@ -35,10 +36,10 @@
       width: 100%;
       height: 100%;
       padding: 0 calc(12px * var(--s));
-      border-radius: calc(12px * var(--s));
-      background: rgba(13, 13, 20, 0.94);
-      border: 1px solid var(--accent);
-      color: #f4f4f8;
+      border-radius: calc(10px * var(--s));
+      background: rgba(12, 13, 16, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f1f2f5;
     }
 
     .hud.is-vertical {
@@ -66,7 +67,7 @@
     .metric {
       display: flex;
       align-items: baseline;
-      gap: calc(4px * var(--s));
+      gap: calc(5px * var(--s));
     }
 
     .hud.is-vertical .metric {
@@ -75,19 +76,20 @@
 
     .hud:not(.is-vertical) .metric:not(.is-first) {
       padding-left: calc(12px * var(--s));
-      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      border-left: 1px solid rgba(255, 255, 255, 0.10);
     }
 
     .label {
-      color: #9ca3af;
+      color: #7f8596;
       font-size: calc(10px * var(--s));
-      font-weight: 600;
-      letter-spacing: 0.04em;
+      font-weight: 500;
+      letter-spacing: 0.02em;
     }
 
     .val {
-      font-weight: 700;
+      font-weight: 600;
       font-size: calc(13px * var(--s));
+      font-variant-numeric: tabular-nums;
     }
 
     .cpu {
@@ -103,27 +105,28 @@
     }
 
     .fps {
-      color: #f8fafc;
+      color: #f1f2f5;
     }
 
     .boost-btn {
-      border: none;
-      border-radius: calc(8px * var(--s));
-      padding: calc(6px * var(--s)) calc(11px * var(--s));
-      background: var(--accent);
-      color: #0b0b12;
-      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: calc(7px * var(--s));
+      padding: calc(5px * var(--s)) calc(10px * var(--s));
+      background: #f1f2f5;
+      color: #0c0d10;
+      font-weight: 600;
       font-size: calc(11px * var(--s));
       cursor: pointer;
       white-space: nowrap;
+      transition: background-color 140ms ease, opacity 140ms ease;
     }
 
-    .boost-btn:hover {
-      filter: brightness(1.1);
+    .boost-btn:hover:not(:disabled) {
+      background: #e2e4ea;
     }
 
     .boost-btn:disabled {
-      opacity: 0.65;
+      opacity: 0.6;
       cursor: default;
     }
   </style>
@@ -141,7 +144,7 @@
         <span id="hud-ram" class="val ram">--%</span>
       </div>
       <div class="metric" data-hud-item="ping" data-tauri-drag-region>
-        <span class="label">PING</span>
+        <span class="label">Ping</span>
         <span id="hud-ping" class="val ping">--ms</span>
       </div>
       <div class="metric" data-hud-item="fps" data-tauri-drag-region>
@@ -307,8 +310,8 @@
       refreshPing();
       refreshFps();
       setInterval(refreshCpuRam, 2500);
-      setInterval(refreshPing, 1000);
-      setInterval(refreshFps, 200);
+      setInterval(refreshPing, 3000);
+      setInterval(refreshFps, 500);
     })();
   </script>
 </body>

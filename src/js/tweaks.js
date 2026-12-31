@@ -448,6 +448,7 @@ document.querySelector('[data-view="cleaner"]')?.addEventListener("click", () =>
 })();
 
 // --- Badges reales "Activo ✓" leyendo el registro de Windows ---
+// --- Badges reales "Activo" leyendo el estado de Windows ---
 (function initLiveTweakBadges() {
   const invoke =
     (window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke) ||
@@ -455,13 +456,22 @@ document.querySelector('[data-view="cleaner"]')?.addEventListener("click", () =>
   if (!invoke) return;
 
   const MAP = [
+    // Modo Gaming
+    ["chk-game-dvr", "game_priority"],
     ["chk-low-latency", "low_latency"],
-    ["chk-disable-mpo", "disable_mpo"],
-    ["chk-enable-hags", "enable_hags"],
+    ["chk-safe-services", "safe_services"],
+    ["chk-disable-print", "disable_printing"],
+    // Extras seguros
     ["chk-ext-bg-apps", "bg_apps_off"],
     ["chk-ext-power-throttle", "power_throttling_off"],
     ["chk-ext-transparency", "transparency_off"],
+    ["chk-ext-defender-cap", "defender_cap_on"],
     ["chk-ext-fso", "fso_off"],
+    // Privacidad / GPU / Input
+    ["chk-explorer-pc", "explorer_this_pc"],
+    ["chk-disable-mpo", "disable_mpo"],
+    ["chk-enable-hags", "enable_hags"],
+    ["chk-mouse-accel", "mouse_accel_off"],
   ];
 
   function setBadge(inputId, active) {
@@ -471,7 +481,7 @@ document.querySelector('[data-view="cleaner"]')?.addEventListener("click", () =>
 
     const row = input.closest("label");
     if (!row) return;
-    const target = row.querySelector("strong") || row.querySelector("span");
+    const target = row.querySelector("strong") || row.querySelector(".toggle-text span") || row.querySelector("span");
     if (!target) return;
 
     let badge = target.querySelector(".tweak-badge");
@@ -479,7 +489,7 @@ document.querySelector('[data-view="cleaner"]')?.addEventListener("click", () =>
       if (!badge) {
         badge = document.createElement("span");
         badge.className = "tweak-badge";
-        badge.textContent = "Activo ✓";
+        badge.textContent = "Activo";
         target.appendChild(badge);
       }
     } else if (badge) {
@@ -492,7 +502,10 @@ document.querySelector('[data-view="cleaner"]')?.addEventListener("click", () =>
       const st = await invoke("get_tweaks_state");
       if (!st) return;
       for (const [id, key] of MAP) {
-        setBadge(id, st[key]);
+        // Solo actualiza si el backend realmente devuelve esa clave
+        if (typeof st[key] === "boolean") {
+          setBadge(id, st[key]);
+        }
       }
     } catch (_) { }
   }

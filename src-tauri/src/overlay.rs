@@ -1,5 +1,5 @@
 use std::sync::{Mutex, OnceLock};
-use sysinfo::System;
+use sysinfo::{ProcessesToUpdate, System};
 use serde::Serialize;
 #[cfg(target_os = "windows")]
 use std::os::windows::process::CommandExt;
@@ -144,58 +144,121 @@ pub async fn get_overlay_stats() -> Result<OverlayStats, String> {
     .map_err(|e| format!("Error leyendo overlay: {}", e))
 }
 
+#[cfg(target_os = "windows")]
+unsafe extern "system" {
+    fn OpenProcess(access: u32, inherit_handle: i32, process_id: u32) -> *mut core::ffi::c_void;
+    fn SetPriorityClass(process: *mut core::ffi::c_void, priority_class: u32) -> i32;
+    fn CloseHandle(handle: *mut core::ffi::c_void) -> i32;
+}
+
+#[cfg(target_os = "windows")]
+#[link(name = "psapi")]
+unsafe extern "system" {
+    fn EmptyWorkingSet(process: *mut core::ffi::c_void) -> i32;
+}
+
 #[tauri::command]
 pub async fn quick_ram_boost() -> Result<BoostResult, String> {
     tauri::async_runtime::spawn_blocking(|| {
-        let script = r#"
-$ErrorActionPreference = 'SilentlyContinue'
-Add-Type -TypeDefinition @"
-using System;
-using System.Runtime.InteropServices;
-public class MemTrim {
-    [DllImport("psapi.dll")]
-    public static extern bool EmptyWorkingSet(IntPtr hProcess);
-}
-"@
-$osBefore = Get-CimInstance Win32_OperatingSystem
-$freeBefore = [math]::Round($osBefore.FreePhysicalMemory / 1024)
+        const BG_NAMES: [&str; 7] = [
+            "chrome.exe",
+            "brave.exe",
+            "msedge.exe",
+            "firefox.exe",
+            "opera.exe",
+            "discord.exe",
+            "spotify.exe",
+        ];
 
-$bgNames = @('chrome','brave','msedge','firefox','opera','discord','spotify')
-$ecoCount = 0
-foreach ($p in Get-Process) {
-    if ($bgNames -contains $p.Name.ToLower()) {
-        try {
-            $p.PriorityClass = 'Idle'
-            $ecoCount++
-        } catch {}
-    }
-    try {
-        [void][MemTrim]::EmptyWorkingSet($p.Handle)
-    } catch {}
-}
+        let mutex = HUD_SYS.get_or_init(|| {
+            let mut s = System::new().ok();
+            if let Some(ref mut sys) = s {
+                sys.refresh_memory();
+            }
+            Mutex::new(s)
+        });
 
-Start-Sleep -Milliseconds 150
-$osAfter = Get-CimInstance Win32_OperatingSystem
-$freeAfter = [math]::Round($osAfter.FreePhysicalMemory / 1024)
-$freed = [math]::Max(0, $freeAfter - $freeBefore)
-Write-Output "$freed|$ecoCount"
-"#;
+        let (free_before, eco_count, pids_to_trim, bg_pids) = {
+            let Ok(mut guard) = mutex.lock() else {
+                return Err("Estado ocupado".to_string());
+            };
+            let Some(sys) = guard.as_mut() else {
+                return Err("No se pudo inicializar sysinfo".to_string());
+            };
 
-        let out = hidden_cmd("powershell")
-            .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", script])
-            .output()
-            .map_err(|e| format!("Error optimizando RAM: {}", e))?;
+            sys.refresh_memory();
+            let before = sys.available_memory() as i64 / 1_048_576;
 
-        let txt = String::from_utf8_lossy(&out.stdout);
-        let mut parts = txt.trim().split('|');
-        let freed_mb = parts
-            .next()
-            .and_then(|s| s.trim().parse::<i64>().ok())
-            .unwrap_or(0);
-        let eco_count = parts
-            .next()
-            .and_then(|s| s.trim().parse::<usize>().ok())
-            .unwrap_or(0);
+            sys.refresh_processes(ProcessesToUpdate::All, true);
+            let mut trim_pids = Vec::new();
+            let mut eco_pids = Vec::new();
+
+            for (pid, p) in sys.processes() {
+                let id = pid.as_u32();
+                if id == 0 {
+                    continue;
+                }
+                let name = p.name().to_string_lossy().to_lowercase();
+                if BG_NAMES.contains(&name.as_str()) {
+                    eco_pids.push(id);
+                }
+                trim_pids.push(id);
+            }
+
+            let count = eco_pids.len();
+            (before, count, trim_pids, eco_pids)
+        };
+
+        #[cfg(target_os = "windows")]
+        {
+            const PROCESS_SET_INFORMATION: u32 = 0x0200;
+            const PROCESS_SET_QUOTA: u32 = 0x0100;
+            const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
+            const IDLE_PRIORITY_CLASS: u32 = 0x00000040;
+
+            for pid in bg_pids {
+                unsafe {
+                    let h = OpenProcess(
+                        PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION,
+                        0,
+                        pid,
+                    );
+                    if !h.is_null() {
+                        let _ = SetPriorityClass(h, IDLE_PRIORITY_CLASS);
+                        let _ = CloseHandle(h);
+                    }
+                }
+            }
+
+            for pid in pids_to_trim {
+                unsafe {
+                    let h = OpenProcess(
+                        PROCESS_SET_QUOTA | PROCESS_QUERY_LIMITED_INFORMATION,
+                        0,
+                        pid,
+                    );
+                    if !h.is_null() {
+                        let _ = EmptyWorkingSet(h);
+                        let _ = CloseHandle(h);
+                    }
+                }
+            }
+        }
+
+        std::thread::sleep(std::time::Duration::from_millis(120));
+
+        let free_after = mutex
+            .lock()
+            .ok()
+            .and_then(|mut g| {
+                g.as_mut().map(|s| {
+                    s.refresh_memory();
+                    s.available_memory() as i64 / 1_048_576
+                })
+            })
+            .unwrap_or(free_before);
+
+        let freed_mb = (free_after - free_before).max(0);
 
         Ok(BoostResult {
             freed_mb,

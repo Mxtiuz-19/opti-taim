@@ -25,18 +25,25 @@
   });
 })();
 
-(function enableHeaderDrag() {
-  const header = document.querySelector(".topbar");
-  const getWin = () =>
-    window.__TAURI__ &&
-    window.__TAURI__.window &&
-    window.__TAURI__.window.getCurrentWindow();
+(function enableWindowDrag() {
+  const getWin = () => window.__TAURI__?.window?.getCurrentWindow?.();
 
-  if (!header) return;
+  // Zonas desde las que se puede arrastrar la ventana
+  const DRAG_ZONES = ".topbar, .brand, .sidebar, .nav-spacer, .nav-group-label";
+  // Elementos interactivos que nunca deben iniciar arrastre
+  const BLOCKED = "button, a, input, select, textarea, label, .no-drag";
 
-  header.addEventListener("mousedown", (e) => {
+  document.addEventListener("mousedown", (e) => {
     if (e.button !== 0) return;
-    if (e.target.closest("button, a, input, select, .no-drag")) return;
+    if (e.target.closest(BLOCKED)) return;
+
+    // Permite arrastrar desde las zonas principales o desde el fondo vacío de .main
+    const inDragZone = !!e.target.closest(DRAG_ZONES);
+    const inEmptyMain =
+      e.target.classList.contains("main") ||
+      e.target.classList.contains("view");
+
+    if (!inDragZone && !inEmptyMain) return;
 
     const win = getWin();
     if (!win) return;
@@ -44,14 +51,12 @@
     e.preventDefault();
 
     if (e.detail === 2) {
-      // Doble clic: solo maximiza/restaura (sin iniciar arrastre)
-      if (win.toggleMaximize) win.toggleMaximize();
+      if (win.toggleMaximize) win.toggleMaximize().catch(console.error);
       return;
     }
 
     if (e.detail === 1 && win.startDragging) {
-      // Clic simple: solo arrastra
-      win.startDragging();
+      win.startDragging().catch(console.error);
     }
   });
 })();

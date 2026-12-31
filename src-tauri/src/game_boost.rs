@@ -2,6 +2,7 @@ use serde::Serialize;
 use std::collections::HashSet;
 use std::process::Command;
 use std::sync::{Mutex, OnceLock};
+use sysinfo::{ProcessesToUpdate, System};
 
 #[cfg(target_os = "windows")]
 use std::os::windows::process::CommandExt;
@@ -68,57 +69,67 @@ fn set_power_guid(guid: &str) {
     let _ = hidden_cmd("powercfg").args(["/setactive", guid]).output();
 }
 
+static GB_SYS: OnceLock<Mutex<Option<System>>> = OnceLock::new();
+
 fn list_processes_fast() -> Vec<(String, u32)> {
-    let Ok(out) = hidden_cmd("tasklist").args(["/FO", "CSV", "/NH"]).output() else {
+    let mutex = GB_SYS.get_or_init(|| Mutex::new(System::new().ok()));
+    let Ok(mut guard) = mutex.lock() else {
         return Vec::new();
     };
-    let text = String::from_utf8_lossy(&out.stdout);
-    let mut result = Vec::new();
+    let Some(sys) = guard.as_mut() else {
+        return Vec::new();
+    };
 
-    for line in text.lines() {
-        let line = line.trim();
-        if !line.starts_with('"') {
-            continue;
-        }
-        let mut parts = line.split("\",\"");
-        let name = parts
-            .next()
-            .unwrap_or("")
-            .trim_start_matches('"')
-            .to_lowercase();
-        let pid_str = parts.next().unwrap_or("").trim_end_matches('"');
-        if let Ok(pid) = pid_str.parse::<u32>() {
-            if !name.is_empty() && pid > 0 {
-                result.push((name, pid));
-            }
-        }
-    }
-    result
+    sys.refresh_processes(ProcessesToUpdate::All, true);
+    sys.processes()
+        .iter()
+        .map(|(pid, p)| (p.name().to_string_lossy().to_lowercase(), pid.as_u32()))
+        .filter(|(name, pid)| !name.is_empty() && *pid > 0)
+        .collect()
+}
+
+#[cfg(target_os = "windows")]
+unsafe extern "system" {
+    fn OpenProcess(access: u32, inherit_handle: i32, process_id: u32) -> *mut core::ffi::c_void;
+    fn SetPriorityClass(process: *mut core::ffi::c_void, priority_class: u32) -> i32;
+    fn CloseHandle(handle: *mut core::ffi::c_void) -> i32;
 }
 
 fn set_priorities_hidden(pids: &[u32], priority: &str) {
-    if pids.is_empty() {
-        return;
+    #[cfg(target_os = "windows")]
+    {
+        const PROCESS_SET_INFORMATION: u32 = 0x0200;
+        const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
+        let class = match priority {
+            "Idle" => 0x00000040,
+            "BelowNormal" => 0x00004000,
+            "Normal" => 0x00000020,
+            "AboveNormal" => 0x00008000,
+            "High" => 0x00000080,
+            _ => return,
+        };
+
+        for &pid in pids {
+            if pid == 0 {
+                continue;
+            }
+            unsafe {
+                let handle = OpenProcess(
+                    PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION,
+                    0,
+                    pid,
+                );
+                if !handle.is_null() {
+                    let _ = SetPriorityClass(handle, class);
+                    let _ = CloseHandle(handle);
+                }
+            }
+        }
     }
-    let pid_list = pids
-        .iter()
-        .map(|p| p.to_string())
-        .collect::<Vec<_>>()
-        .join(",");
-    let script = format!(
-        "foreach ($id in @({})) {{ try {{ $p = Get-Process -Id $id -ErrorAction Stop; if ($p.PriorityClass -ne '{}') {{ $p.PriorityClass = '{}' }} }} catch {{}} }}",
-        pid_list, priority, priority
-    );
-    let _ = hidden_cmd("powershell")
-        .args([
-            "-NoProfile",
-            "-NonInteractive",
-            "-WindowStyle",
-            "Hidden",
-            "-Command",
-            &script,
-        ])
-        .output();
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = (pids, priority);
+    }
 }
 
 fn check_impl(
