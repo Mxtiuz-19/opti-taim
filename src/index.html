@@ -52,18 +52,15 @@
           </svg>
           <span>Inicio</span>
         </button>
-        <button type="button" class="nav-btn" data-view="services">
+
+        <button type="button" class="nav-btn" data-view="advanced">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
             stroke-linecap="round" stroke-linejoin="round">
-            <line x1="8" y1="6" x2="21" y2="6" />
-            <line x1="8" y1="12" x2="21" y2="12" />
-            <line x1="8" y1="18" x2="21" y2="18" />
-            <line x1="3" y1="6" x2="3.01" y2="6" />
-            <line x1="3" y1="12" x2="3.01" y2="12" />
-            <line x1="3" y1="18" x2="3.01" y2="18" />
+            <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z" />
           </svg>
-          <span>Servicios</span>
+          <span>Avanzado</span>
         </button>
+
         <button type="button" class="nav-btn" data-view="cleaner">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
             stroke-linecap="round" stroke-linejoin="round">
@@ -166,6 +163,63 @@
           <div class="hero-actions">
             <button type="button" id="btn-go-processes" class="btn btn-ghost">Ver procesos</button>
             <button type="button" id="btn-quick-scan" class="btn btn-white">Optimizar</button>
+          </div>
+        </div>
+
+        <div class="card profile-hub">
+          <div class="profile-hub-head">
+            <div>
+              <span class="eyebrow">Perfil del sistema</span>
+              <h3>Elige cómo quieres usar tu PC</h3>
+            </div>
+            <span id="dash-profile-status" class="profile-status-pill">Sin perfil aplicado</span>
+          </div>
+
+          <div class="profile-hub-grid">
+            <button type="button" class="profile-option" data-dash-profile="normal">
+              <div class="profile-option-top">
+                <span class="profile-title-wrap">
+                  <svg class="profile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 8v4l2.5 2.5" />
+                  </svg>
+                  <strong>Normal</strong>
+                </span>
+                <span class="profile-tag">Fábrica</span>
+              </div>
+              <span class="profile-desc">Windows y juegos en valores de fábrica, silencioso y fresco.</span>
+            </button>
+
+            <button type="button" class="profile-option" data-dash-profile="gaming">
+              <div class="profile-option-top">
+                <span class="profile-title-wrap">
+                  <svg class="profile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                  <strong>Gaming seguro</strong>
+                </span>
+                <span class="profile-tag">Recomendado</span>
+              </div>
+              <span class="profile-desc">Más fluidez (prioridad juegos, PCIe, 1.0 ms, UWP Off) sin tocar servicios ni
+                Defender.</span>
+            </button>
+
+            <button type="button" class="profile-option" data-dash-profile="competitive">
+              <div class="profile-option-top">
+                <span class="profile-title-wrap">
+                  <svg class="profile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                  </svg>
+                  <strong>Competitivo</strong>
+                </span>
+                <span class="profile-tag">Máximo FPS</span>
+              </div>
+              <span class="profile-desc">Todo lo seguro al máximo: CPU 100%, MPO/HAGS, 0.5 ms, auto-Standby y 14
+                servicios.</span>
+            </button>
           </div>
         </div>
 
@@ -285,38 +339,293 @@
         </div>
       </section>
 
-      <!-- VISTA: Servicios -->
-      <section id="view-services" class="view">
-        <div class="card table-card">
-          <div class="table-header">
-            <div>
-              <span class="eyebrow">Sistema · Control</span>
-              <h3>Servicios de Windows</h3>
-              <span id="svc-status" class="card-meta">Entra a esta pestaña o pulsa Actualizar.</span>
-            </div>
-            <div class="svc-tools">
-              <div class="svc-filters">
-                <button type="button" class="svc-pill active" data-filter="all">Todos</button>
-                <button type="button" class="svc-pill" data-filter="Running">En ejecución</button>
-                <button type="button" class="svc-pill" data-filter="Stopped">Detenidos</button>
+      <!-- VISTA: Avanzado -->
+      <section id="view-advanced" class="view">
+        <div class="perf-grid" id="advanced-grid">
+
+          <!-- 5. Revisión rápida para juegos (amigable) -->
+          <div class="card full-width">
+            <div class="table-header" style="margin-bottom: 12px;">
+              <div>
+                <span class="eyebrow">Revisión rápida · Sin riesgos</span>
+                <h3>¿Qué puede estar frenando tus juegos?</h3>
+                <p id="adv-diag-summary" class="muted" style="margin-bottom: 0;">Pulsa Analizar ahora. No cambiamos nada
+                  sin tu permiso.</p>
               </div>
-              <input id="svc-search" type="text" class="search-input" placeholder="Buscar servicio" />
-              <button type="button" id="btn-refresh-svc" class="btn btn-ghost">Actualizar</button>
+              <button type="button" id="btn-adv-run-diag" class="btn btn-white">Analizar ahora</button>
+            </div>
+
+            <div id="adv-diag-list" class="toggle-stack">
+              <p class="muted" style="margin: 0;">Aquí verás primero lo que conviene revisar y al final lo que ya está
+                bien.</p>
             </div>
           </div>
 
-          <div class="table-wrap">
-            <table class="proc-table">
-              <thead>
-                <tr>
-                  <th>Servicio</th>
-                  <th>Estado</th>
-                  <th>Tipo de inicio</th>
-                  <th>Acción</th>
-                </tr>
-              </thead>
-              <tbody id="svc-tbody"></tbody>
-            </table>
+          <!-- 1. Memoria y Standby List -->
+          <div class="card full-width">
+            <div class="table-header" style="margin-bottom: 12px;">
+              <div>
+                <span class="eyebrow">Memoria · Anti-tirones</span>
+                <h3>Memoria y Standby List</h3>
+                <p class="muted" style="margin-bottom: 0;">Libera la caché de memoria en espera de Windows para evitar
+                  tirones al cambiar de mapa o cargar texturas.</p>
+              </div>
+              <button type="button" id="btn-purge-standby" class="btn btn-white">Vaciar Standby List</button>
+            </div>
+
+            <div class="specs-strip" style="margin-bottom: 14px;">
+              <div class="spec-item">
+                <span class="spec-label">En uso</span>
+                <span id="adv-ram-used" class="spec-val">-- MB</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Disponible</span>
+                <span id="adv-ram-avail" class="spec-val">-- MB</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">En caché (Standby)</span>
+                <span id="adv-ram-standby" class="spec-val">-- MB</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Total</span>
+                <span id="adv-ram-total" class="spec-val">-- MB</span>
+              </div>
+            </div>
+
+            <label class="toggle-row">
+              <div class="toggle-text">
+                <strong>Auto-limpiar RAM en segundo plano</strong>
+                <span>Vacía memoria automáticamente si el uso supera el umbral seleccionado.</span>
+              </div>
+              <input type="checkbox" id="chk-auto-standby" />
+              <span class="switch"></span>
+            </label>
+
+            <div class="btn-row" style="align-items: center; margin-top: 10px;">
+              <span class="muted" style="margin: 0;">Umbral:</span>
+              <select id="sel-standby-threshold" class="prio-select">
+                <option value="75">75%</option>
+                <option value="80">80%</option>
+                <option value="85" selected>85%</option>
+                <option value="90">90%</option>
+              </select>
+            </div>
+
+            <p id="adv-standby-status" class="status-msg"></p>
+          </div>
+
+          <!-- 2. CPU y respuesta en primer plano -->
+          <div class="card full-width">
+            <span class="eyebrow">CPU · Frame-time</span>
+            <h3>CPU y respuesta en primer plano</h3>
+            <p class="muted">Evita que Windows duerma núcleos en pleno juego y prioriza la ventana activa.</p>
+
+            <div class="toggle-grid-2">
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Desactivar Core Parking (AC)</strong>
+                  <span>Mantiene todos los núcleos disponibles para estabilizar el frame-time.</span>
+                </div>
+                <input type="checkbox" id="chk-adv-core-parking" />
+                <span class="switch"></span>
+              </label>
+
+              <label class="toggle-row">
+                <div class="toggle-text">
+                  <strong>Frecuencia mínima 100% (AC)</strong>
+                  <span>Evita bajadas bruscas de reloj mientras juegas (solo enchufado).</span>
+                </div>
+                <input type="checkbox" id="chk-adv-cpu-clock" />
+                <span class="switch"></span>
+              </label>
+            </div>
+
+            <div
+              style="margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); font-size: 12px; line-height: 1.5; color: #a1a6b3;">
+              <div><strong style="color: #e4e6ee;">Estándar Windows (2):</strong> ajuste de fábrica equilibrado para uso
+                diario.</div>
+              <div><strong style="color: #e4e6ee;">Juegos / Primer plano (38):</strong> da más prioridad de CPU a la
+                ventana activa para mejorar respuesta y fluidez en partidas.</div>
+              <div><strong style="color: #e4e6ee;">Multitarea estable (24):</strong> reparte mejor el tiempo entre el
+                juego y apps abiertas como Discord, navegador o OBS.</div>
+            </div>
+
+            <div class="btn-row" style="align-items: center; margin-top: 12px; gap: 10px;">
+              <span class="muted" style="margin: 0; white-space: nowrap;">Win32PrioritySeparation:</span>
+              <select id="sel-adv-prio-sep" class="prio-select" style="width: auto; min-width: 230px;">
+                <option value="2">Estándar Windows (2)</option>
+                <option value="38">Juegos / Primer plano (38)</option>
+                <option value="24">Multitarea estable (24)</option>
+              </select>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="btn-adv-apply-cpu" class="btn btn-white">Aplicar ajustes CPU</button>
+              <button type="button" id="btn-adv-restore-cpu" class="btn btn-ghost">Restaurar</button>
+            </div>
+            <p id="adv-cpu-status" class="status-msg"></p>
+          </div>
+
+          <!-- 3. Inicio rápido y reparación de Windows -->
+          <div class="card">
+            <span class="eyebrow">Sistema · Estabilidad</span>
+            <h3>Inicio rápido y reparación</h3>
+            <p class="muted">Controla cómo se apaga Windows y repara archivos dañados si un juego o el sistema se cierra
+              solo.</p>
+
+            <label class="toggle-row">
+              <div class="toggle-text">
+                <strong>Inicio rápido de Windows</strong>
+                <span>Guarda parte del sistema en disco al apagar para encender antes. Desactívalo si notas errores
+                  acumulados tras días sin reiniciar o si usas doble arranque con Linux.</span>
+              </div>
+              <input type="checkbox" id="chk-adv-fast-startup" />
+              <span class="switch"></span>
+            </label>
+
+            <div class="toggle-stack" style="margin-top: 12px;">
+              <div class="toggle-row">
+                <div class="toggle-text">
+                  <strong>SFC · Reparar archivos del sistema</strong>
+                  <span>Revisa y corrige archivos base de Windows corruptos (como DLLs o componentes de DirectX). No
+                    borra tus datos.</span>
+                </div>
+                <button type="button" id="btn-adv-sfc" class="btn btn-ghost">Ejecutar</button>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-text">
+                  <strong>DISM · Reparar imagen de Windows</strong>
+                  <span>Repara el almacén oficial del que SFC saca los archivos sanos. Úsalo si SFC encuentra errores
+                    que no logra arreglar.</span>
+                </div>
+                <button type="button" id="btn-adv-dism" class="btn btn-ghost">Ejecutar</button>
+              </div>
+            </div>
+
+            <p class="muted" style="margin: 10px 0 0; font-size: 12px;">
+              Los botones abren una consola para ver el progreso real (tardan entre 3 y 10 minutos y requieren
+              administrador).
+            </p>
+            <p id="adv-repair-status" class="status-msg"></p>
+          </div>
+
+          <!-- 4. Timer Resolution (solo en memoria) -->
+          <div class="card">
+            <span class="eyebrow">Latencia · Solo RAM</span>
+            <h3>Temporizador de alta precisión</h3>
+            <p class="muted">Reduce la espera mínima del reloj de Windows mientras juegas. Solo dura mientras Opti Taim
+              esté abierto y no modifica el sistema.</p>
+
+            <div class="specs-strip" style="grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 12px;">
+              <div class="spec-item">
+                <span class="spec-label">Resolución actual</span>
+                <span id="adv-timer-current" class="spec-val">-- ms</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Estado</span>
+                <span id="adv-timer-badge" class="spec-val">Por defecto</span>
+              </div>
+            </div>
+
+            <label class="toggle-row">
+              <div class="toggle-text">
+                <strong>Activar alta precisión</strong>
+                <span>Solicita una resolución fija de 1.0 ms o 0.5 ms en memoria.</span>
+              </div>
+              <input type="checkbox" id="chk-adv-timer" />
+              <span class="switch"></span>
+            </label>
+
+            <div class="btn-row" style="align-items: center; margin-top: 10px; gap: 10px;">
+              <span class="muted" style="margin: 0; white-space: nowrap;">Objetivo:</span>
+              <select id="sel-adv-timer-target" class="prio-select" style="width: auto; min-width: 150px;">
+                <option value="1.0" selected>1.0 ms (estable)</option>
+                <option value="0.5">0.5 ms (mínimo)</option>
+              </select>
+            </div>
+            <p id="adv-timer-status" class="status-msg"></p>
+          </div>
+
+          <!-- 6. Test de Jitter y pérdida de paquetes -->
+          <div class="card full-width">
+            <div class="table-header" style="margin-bottom: 12px;">
+              <div>
+                <span class="eyebrow">Red · Diagnóstico en vivo</span>
+                <h3>Estabilidad de conexión (Jitter y pérdida)</h3>
+                <p class="muted" style="margin-bottom: 0;">Envía 10 paquetes rápidos para saber si el lag viene de tu
+                  red o del rendimiento de la PC.</p>
+              </div>
+              <div class="btn-row" style="margin: 0; align-items: center;">
+                <select id="sel-adv-net-target" class="prio-select" style="width: auto; min-width: 140px;">
+                  <option value="1.1.1.1" selected>Cloudflare (1.1.1.1)</option>
+                  <option value="8.8.8.8">Google (8.8.8.8)</option>
+                  <option value="9.9.9.9">Quad9 (9.9.9.9)</option>
+                </select>
+                <button type="button" id="btn-adv-net-test" class="btn btn-white">Probar red (~10s)</button>
+              </div>
+            </div>
+
+            <div class="specs-strip" style="margin-bottom: 10px;">
+              <div class="spec-item">
+                <span class="spec-label">Ping promedio</span>
+                <span id="adv-net-avg" class="spec-val">-- ms</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Mín / Máx</span>
+                <span id="adv-net-minmax" class="spec-val">-- / --</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Jitter (variación)</span>
+                <span id="adv-net-jitter" class="spec-val">-- ms</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-label">Pérdida</span>
+                <span id="adv-net-loss" class="spec-val">--%</span>
+              </div>
+            </div>
+
+            <p id="adv-net-status" class="status-msg"></p>
+          </div>
+
+          <!-- 7. Energía PCIe (ASPM) -->
+          <div class="card">
+            <span class="eyebrow">Hardware · GPU y SSD</span>
+            <h3>Energía del bus PCIe</h3>
+            <p class="muted">Evita que Windows ponga en ahorro la tarjeta gráfica o el SSD NVMe mientras juegas (solo
+              enchufado).</p>
+
+            <label class="toggle-row">
+              <div class="toggle-text">
+                <strong>Desactivar ahorro PCIe (AC)</strong>
+                <span>Ayuda a prevenir micro-pausas al pasar de reposo a carga.</span>
+              </div>
+              <input type="checkbox" id="chk-adv-pcie-off" />
+              <span class="switch"></span>
+            </label>
+            <p id="adv-pcie-status" class="status-msg"></p>
+          </div>
+
+          <!-- 8. Re-TRIM seguro para SSD -->
+          <div class="card">
+            <span class="eyebrow">Almacenamiento · Solo SSD</span>
+            <h3>Optimizar SSD (Re-TRIM)</h3>
+            <p class="muted">Cuando borras juegos o archivos pesados, Windows no siempre avisa al instante al disco qué
+              espacio quedó libre. Re-TRIM envía ese aviso para mantener escrituras y cargas rápidas sin borrar datos ni
+              desfragmentar.</p>
+
+            <div
+              style="margin: 10px 0 12px; padding: 10px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); font-size: 12px; line-height: 1.5; color: #a1a6b3;">
+              <div><strong style="color: #e4e6ee;">¿Para qué discos?</strong> Solo <strong>SSD</strong> (SATA o NVMe).
+                No aplica a discos mecánicos (HDD).</div>
+              <div><strong style="color: #e4e6ee;">¿Cada cuánto usarlo?</strong> 1 vez al mes o después de desinstalar
+                juegos o liberar varios GB.</div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="btn-adv-retrim" class="btn btn-white">Ejecutar Re-TRIM en C:</button>
+            </div>
+            <p id="adv-retrim-status" class="status-msg"></p>
           </div>
         </div>
       </section>
@@ -507,7 +816,8 @@
               <label class="toggle-row">
                 <div class="toggle-text">
                   <strong>Desactivar 14 servicios seguros</strong>
-                  <span>Telemetría, SysMain, Fax, MapsBroker, diagnóstico y otros en segundo plano (mantiene Bluetooth y notificaciones).</span>
+                  <span>Telemetría, SysMain, Fax, MapsBroker, diagnóstico y otros en segundo plano (mantiene Bluetooth y
+                    notificaciones).</span>
                 </div>
                 <input type="checkbox" id="chk-safe-services" />
                 <span class="switch"></span>
@@ -833,7 +1143,7 @@
         <div class="games-grid">
           <div class="card games-list-card">
             <span class="eyebrow">Compatibles</span>
-            <h3>Juegos detectados</h3>
+            <h3>Juegos detectados (automáticamente)</h3>
             <div class="tag-list">
               <span class="tag-pill">Fortnite</span>
               <span class="tag-pill">Valorant</span>
@@ -1167,16 +1477,17 @@
 
 
   <script>
-  document.querySelectorAll(".sidebar .nav-btn").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var label = btn.querySelector("span")?.textContent?.trim();
-      var titleEl = document.getElementById("topbar-page-title");
-      if (label && titleEl) titleEl.textContent = label;
+    document.querySelectorAll(".sidebar .nav-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var label = btn.querySelector("span")?.textContent?.trim();
+        var titleEl = document.getElementById("topbar-page-title");
+        if (label && titleEl) titleEl.textContent = label;
+      });
     });
-  });
-</script>
+  </script>
 
 
+  <script src="js/advanced.js"></script>
   <script src="js/automation.js"></script>
   <script src="js/game_boost.js"></script>
   <script src="js/settings.js"></script>
@@ -1186,7 +1497,6 @@
   <script src="js/power_badge.js"></script>
   <script src="js/network.js"></script>
   <script src="js/extra_cleaner.js"></script>
-  <script src="js/services.js"></script>
   <script src="js/startup.js"></script>
   <script type="module" src="js/app.js"></script>
   <script type="module" src="js/monitor.js"></script>

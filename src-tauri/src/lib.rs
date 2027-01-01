@@ -5,7 +5,7 @@ mod game_boost;
 mod monitor;
 mod network;
 mod overlay;
-mod services;
+mod advanced;
 mod startup;
 mod system_tweaks;
 
@@ -106,9 +106,22 @@ pub fn run() {
                 cleaner::run_deep_cleanup,
                 cleaner::scan_extra_cleanup,
                 cleaner::run_extra_cleanup,
-                services::get_services,
-                services::set_service_state,
-                services::set_service_start_type,
+                advanced::get_fps_diagnostics,
+                advanced::open_core_isolation_settings,
+                advanced::get_memory_breakdown,
+                advanced::purge_standby_list,
+                advanced::get_cpu_tuning_state,
+                advanced::apply_cpu_tuning,
+                advanced::restore_cpu_tuning,
+                advanced::get_fast_startup_enabled,
+                advanced::set_fast_startup_enabled,
+                advanced::run_windows_repair,
+                advanced::get_timer_resolution_state,
+                advanced::set_timer_resolution,
+                advanced::test_network_stability,
+                advanced::get_pcie_aspm_off,
+                advanced::set_pcie_aspm_off,
+                advanced::run_ssd_retrim,
                 system_tweaks::apply_input_lag_tweaks,
                 system_tweaks::apply_mpo_hags,
                 system_tweaks::restore_input_lag_defaults,

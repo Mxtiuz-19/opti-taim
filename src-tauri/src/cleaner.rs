@@ -21,6 +21,8 @@ pub struct QuickFixOptions {
     eco_heavy_apps: bool,
     high_performance: bool,
     heavy_pids: Vec<u32>,
+    #[serde(default)]
+    excluded_games: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -166,8 +168,41 @@ pub async fn run_quick_fix(options: QuickFixOptions) -> Result<QuickFixResult, S
         }
 
         if options.eco_heavy_apps {
+            use std::collections::HashSet;
+            use sysinfo::{Pid, ProcessesToUpdate, System};
+
+            let mut excluded: HashSet<String> = crate::game_boost::KNOWN_GAMES
+                .iter()
+                .map(|(exe, _)| exe.to_lowercase())
+                .collect();
+            for item in &options.excluded_games {
+                let norm = item.trim().to_lowercase();
+                if !norm.is_empty() {
+                    excluded.insert(norm.clone());
+                    if let Some(base) = norm.strip_suffix(".exe") {
+                        excluded.insert(base.to_string());
+                    }
+                }
+            }
+
+            let mut sys = System::new().ok();
+            if let Some(s) = sys.as_mut() {
+                s.refresh_processes(ProcessesToUpdate::All, true);
+            }
+
             let mut changed = 0u32;
+            let mut skipped_games = 0u32;
+
             for pid in options.heavy_pids {
+                if let Some(proc_info) = sys.as_ref().and_then(|s| s.process(Pid::from_u32(pid))) {
+                    let pname = proc_info.name().to_string_lossy().to_lowercase();
+                    let pbase = pname.strip_suffix(".exe").unwrap_or(&pname);
+                    if excluded.contains(&pname) || excluded.contains(pbase) {
+                        skipped_games += 1;
+                        continue;
+                    }
+                }
+
                 let script = format!(
                     "$p = Get-Process -Id {} -ErrorAction Stop; $p.PriorityClass = 'Idle'",
                     pid
@@ -181,10 +216,18 @@ pub async fn run_quick_fix(options: QuickFixOptions) -> Result<QuickFixResult, S
                     }
                 }
             }
-            messages.push(format!(
-                "Eficiencia aplicada a {} procesos pesados.",
-                changed
-            ));
+
+            if skipped_games > 0 {
+                messages.push(format!(
+                    "Eficiencia aplicada a {} procesos pesados ({} juegos/protegidos omitidos).",
+                    changed, skipped_games
+                ));
+            } else {
+                messages.push(format!(
+                    "Eficiencia aplicada a {} procesos pesados.",
+                    changed
+                ));
+            }
         }
 
         if options.high_performance {

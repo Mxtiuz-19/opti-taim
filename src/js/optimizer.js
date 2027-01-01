@@ -45,7 +45,47 @@ const PROTECTED_NAMES = new Set([
   "svchost.exe",
   "explorer.exe",
   "pc-optimizer.exe",
+  "opti-taim.exe",
+  "presentmon.exe",
 ]);
+
+const KNOWN_GAME_EXES = [
+  "fortniteclient-win64-shipping.exe",
+  "valorant-win64-shipping.exe",
+  "cs2.exe",
+  "bloodstrike.exe",
+  "robloxplayerbeta.exe",
+  "r5apex.exe",
+  "gta5.exe",
+  "league of legends.exe",
+  "overwatch.exe",
+  "cod.exe",
+];
+
+function readStoredList(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed)
+      ? parsed.map((x) => String(x).trim().toLowerCase()).filter(Boolean)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function getGameAndWhitelistExes() {
+  const customGames = readStoredList("pc_opt_custom_games");
+  const whitelist = readStoredList("opti_whitelist");
+  return Array.from(new Set([...KNOWN_GAME_EXES, ...customGames, ...whitelist]));
+}
+
+function isExcludedProcess(name, excludedSet) {
+  const lower = String(name || "").trim().toLowerCase();
+  if (!lower) return true;
+  const noExt = lower.endsWith(".exe") ? lower.slice(0, -4) : lower;
+  return excludedSet.has(lower) || excludedSet.has(noExt);
+}
 
 function calcHealthScore(stats, tempMb, tempFiles = 0, recycleMb = 0) {
   if (window.calcRealHealthScore) {
@@ -173,12 +213,28 @@ async function openScanModal() {
       powerDesc.textContent = `Plan actual: ${report.power_plan}.`;
     }
 
-    const heavy = procs.filter((p) => !PROTECTED_NAMES.has(p.name.toLowerCase()));
+    const protectedGames = getGameAndWhitelistExes();
+    const gameSet = new Set(protectedGames);
+    const fullExcludedSet = new Set([...PROTECTED_NAMES, ...protectedGames]);
+
+    const skippedGames = Array.from(
+      new Set(
+        procs
+          .filter((p) => isExcludedProcess(p.name, gameSet))
+          .map((p) => p.name)
+      )
+    );
+
+    const heavy = procs.filter((p) => !isExcludedProcess(p.name, fullExcludedSet));
     const uniqueNames = Array.from(new Set(heavy.map((p) => p.name))).slice(0, 3);
     heavyPids = heavy.slice(0, 6).map((p) => p.pid);
 
     if (uniqueNames.length > 0) {
-      ecoDesc.textContent = `Detectados: ${uniqueNames.join(", ")}.`;
+      ecoDesc.textContent = skippedGames.length > 0
+        ? `Detectados: ${uniqueNames.join(", ")}. Juegos protegidos: ${skippedGames.join(", ")}.`
+        : `Detectados: ${uniqueNames.join(", ")}.`;
+    } else if (skippedGames.length > 0) {
+      ecoDesc.textContent = `Sin apps pesadas elegibles. Protegidos: ${skippedGames.join(", ")}.`;
     } else {
       ecoDesc.textContent = "Sin procesos pesados elegibles.";
     }
@@ -207,6 +263,7 @@ async function executeQuickFix() {
           eco_heavy_apps: !!optEco?.checked,
           high_performance: !!(optPower?.checked && !optPower.disabled),
           heavy_pids: heavyPids,
+          excluded_games: getGameAndWhitelistExes(),
         },
       });
       (res.messages || []).forEach((m) => appendResultRow("✓", m));

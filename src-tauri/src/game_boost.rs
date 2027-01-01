@@ -13,7 +13,7 @@ const CREATE_NO_WINDOW: u32 = 0x08000000;
 const POWER_BALANCED_GUID: &str = "381b4222-f694-41f0-9685-ff5bb260df2e";
 const POWER_HIGH_GUID: &str = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c";
 
-const KNOWN_GAMES: &[(&str, &str)] = &[
+pub const KNOWN_GAMES: &[(&str, &str)] = &[
     ("fortniteclient-win64-shipping.exe", "Fortnite"),
     ("valorant-win64-shipping.exe", "Valorant"),
     ("cs2.exe", "CS2"),
