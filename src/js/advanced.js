@@ -833,3 +833,69 @@
     btn.addEventListener("click", () => applyProfile(btn.dataset.dashProfile));
   });
 })();
+
+(function initAdvancedSubtabs() {
+  const btns = document.querySelectorAll("[data-adv-tab-btn]");
+  const panels = document.querySelectorAll("#view-advanced [data-adv-tab]");
+  if (!btns.length || !panels.length) return;
+
+  function showTab(tab) {
+    btns.forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.advTabBtn === tab);
+    });
+    panels.forEach((p) => {
+      p.classList.toggle("hidden", p.dataset.advTab !== tab);
+    });
+  }
+
+  btns.forEach((b) => {
+    b.addEventListener("click", () => showTab(b.dataset.advTabBtn));
+  });
+
+  showTab("diag");
+})();
+
+(function initPerformanceSubtabs() {
+  const btns = document.querySelectorAll("[data-perf-tab-btn]");
+  const cards = document.querySelectorAll("#view-performance .perf-grid > .card");
+  if (!btns.length || !cards.length) return;
+
+  function detectTab(card) {
+    const title = (card.querySelector("h3")?.textContent || "").toLowerCase();
+    if (title.includes("internet") || title.includes("ping") || title.includes("dns")) {
+      return "net";
+    }
+    if (title.includes("restauración") || title.includes("reinicio")) {
+      return "safety";
+    }
+    if (
+      title.includes("estabilidad") ||
+      title.includes("ultra lite") ||
+      title.includes("energía") ||
+      title.includes("efectos visuales") ||
+      title.includes("menús")
+    ) {
+      return "system";
+    }
+    return "gaming";
+  }
+
+  cards.forEach((card) => {
+    card.dataset.perfTab = detectTab(card);
+  });
+
+  function showTab(tab) {
+    btns.forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.perfTabBtn === tab);
+    });
+    cards.forEach((c) => {
+      c.classList.toggle("hidden", c.dataset.perfTab !== tab);
+    });
+  }
+
+  btns.forEach((b) => {
+    b.addEventListener("click", () => showTab(b.dataset.perfTabBtn));
+  });
+
+  showTab("gaming");
+})();

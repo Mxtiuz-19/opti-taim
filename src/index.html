@@ -387,292 +387,305 @@
 
       <!-- VISTA: Avanzado -->
       <section id="view-advanced" class="view">
-        <div class="perf-grid" id="advanced-grid">
+        <div class="subtabs-bar" role="tablist" aria-label="Categorías de Avanzado">
+          <button type="button" class="subtab-btn is-active" data-adv-tab-btn="diag">Revisión rápida</button>
+          <button type="button" class="subtab-btn" data-adv-tab-btn="perf">Memoria y CPU</button>
+          <button type="button" class="subtab-btn" data-adv-tab-btn="net">Red y discos</button>
+          <button type="button" class="subtab-btn" data-adv-tab-btn="repair">Reparación</button>
+        </div>
 
-          <!-- 5. Revisión rápida para juegos (amigable) -->
-          <div class="card full-width">
-            <div class="table-header" style="margin-bottom: 12px;">
-              <div>
-                <span class="eyebrow">Revisión rápida · Sin riesgos</span>
-                <h3>¿Qué puede estar frenando tus juegos?</h3>
-                <p id="adv-diag-summary" class="muted" style="margin-bottom: 0;">Pulsa Analizar ahora. No cambiamos nada
-                  sin tu permiso.</p>
-              </div>
-              <button type="button" id="btn-adv-run-diag" class="btn btn-white">Analizar ahora</button>
+        <!-- TAB 1: Revisión rápida -->
+        <div class="panel" data-adv-tab="diag">
+          <div class="panel-head"
+            style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div>
+              <span class="eyebrow">Revisión rápida · Sin riesgos</span>
+              <h3>¿Qué puede estar frenando tus juegos?</h3>
             </div>
+            <button type="button" id="btn-adv-run-diag" class="btn btn-white">Analizar ahora</button>
+          </div>
+          <p id="adv-diag-summary" class="panel-sub" style="margin:8px 0 10px;">
+            Pulsa Analizar ahora para revisar tu configuración. No cambiamos nada sin tu permiso.
+          </p>
+          <div id="adv-diag-list"></div>
+        </div>
 
-            <div id="adv-diag-list" class="toggle-stack">
-              <p class="muted" style="margin: 0;">Aquí verás primero lo que conviene revisar y al final lo que ya está
-                bien.</p>
+        <!-- TAB 2: Memoria y CPU -->
+        <div class="panel" data-adv-tab="perf">
+          <div class="panel-head"
+            style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div>
+              <span class="eyebrow">Memoria · Anti-tirones</span>
+              <h3>Memoria y Standby List</h3>
+            </div>
+            <button type="button" id="btn-purge-standby" class="btn btn-white">Vaciar Standby List</button>
+          </div>
+          <p class="panel-sub">Libera caché de memoria en espera para evitar tirones al cargar mapas o texturas.</p>
+
+          <div class="specs-strip" style="margin:14px 0 10px;">
+            <div class="spec-item">
+              <span class="spec-label">En uso</span>
+              <span id="adv-ram-used" class="spec-val">-- MB</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Disponible</span>
+              <span id="adv-ram-avail" class="spec-val">-- MB</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">En caché (Standby)</span>
+              <span id="adv-ram-standby" class="spec-val">-- MB</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Total</span>
+              <span id="adv-ram-total" class="spec-val">-- MB</span>
             </div>
           </div>
 
-          <!-- 1. Memoria y Standby List -->
-          <div class="card full-width">
-            <div class="table-header" style="margin-bottom: 12px;">
-              <div>
-                <span class="eyebrow">Memoria · Anti-tirones</span>
-                <h3>Memoria y Standby List</h3>
-                <p class="muted" style="margin-bottom: 0;">Libera la caché de memoria en espera de Windows para evitar
-                  tirones al cambiar de mapa o cargar texturas.</p>
-              </div>
-              <button type="button" id="btn-purge-standby" class="btn btn-white">Vaciar Standby List</button>
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <strong>Auto-limpiar RAM en segundo plano</strong>
+              <span>Vacía memoria automáticamente cuando supere el umbral.</span>
             </div>
-
-            <div class="specs-strip" style="margin-bottom: 14px;">
-              <div class="spec-item">
-                <span class="spec-label">En uso</span>
-                <span id="adv-ram-used" class="spec-val">-- MB</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">Disponible</span>
-                <span id="adv-ram-avail" class="spec-val">-- MB</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">En caché (Standby)</span>
-                <span id="adv-ram-standby" class="spec-val">-- MB</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">Total</span>
-                <span id="adv-ram-total" class="spec-val">-- MB</span>
-              </div>
-            </div>
-
-            <label class="toggle-row">
-              <div class="toggle-text">
-                <strong>Auto-limpiar RAM en segundo plano</strong>
-                <span>Vacía memoria automáticamente si el uso supera el umbral seleccionado.</span>
-              </div>
+            <label class="switch">
               <input type="checkbox" id="chk-auto-standby" />
-              <span class="switch"></span>
+              <span class="slider"></span>
             </label>
-
-            <div class="btn-row" style="align-items: center; margin-top: 10px;">
-              <span class="muted" style="margin: 0;">Umbral:</span>
-              <select id="sel-standby-threshold" class="prio-select">
-                <option value="75">75%</option>
-                <option value="80">80%</option>
-                <option value="85" selected>85%</option>
-                <option value="90">90%</option>
-              </select>
-            </div>
-
-            <p id="adv-standby-status" class="status-msg"></p>
           </div>
 
-          <!-- 2. CPU y respuesta en primer plano -->
-          <div class="card full-width">
-            <span class="eyebrow">CPU · Frame-time</span>
-            <h3>CPU y respuesta en primer plano</h3>
-            <p class="muted">Evita que Windows duerma núcleos en pleno juego y prioriza la ventana activa.</p>
-
-            <div class="toggle-grid-2">
-              <label class="toggle-row">
-                <div class="toggle-text">
-                  <strong>Desactivar Core Parking (AC)</strong>
-                  <span>Mantiene todos los núcleos disponibles para estabilizar el frame-time.</span>
-                </div>
-                <input type="checkbox" id="chk-adv-core-parking" />
-                <span class="switch"></span>
-              </label>
-
-              <label class="toggle-row">
-                <div class="toggle-text">
-                  <strong>Frecuencia mínima 100% (AC)</strong>
-                  <span>Evita bajadas bruscas de reloj mientras juegas (solo enchufado).</span>
-                </div>
-                <input type="checkbox" id="chk-adv-cpu-clock" />
-                <span class="switch"></span>
-              </label>
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <strong>Umbral de limpieza automática</strong>
+              <span>Porcentaje de RAM usado antes de vaciar la caché.</span>
             </div>
+            <select id="sel-standby-threshold" class="prio-select">
+              <option value="75">75%</option>
+              <option value="80">80%</option>
+              <option value="85" selected>85%</option>
+              <option value="90">90%</option>
+            </select>
+          </div>
+          <p id="adv-standby-status" class="status-note" style="margin-top:8px;"></p>
+        </div>
 
-            <div
-              style="margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); font-size: 12px; line-height: 1.5; color: #a1a6b3;">
-              <div><strong style="color: #e4e6ee;">Estándar Windows (2):</strong> ajuste de fábrica equilibrado para uso
-                diario.</div>
-              <div><strong style="color: #e4e6ee;">Juegos / Primer plano (38):</strong> da más prioridad de CPU a la
-                ventana activa para mejorar respuesta y fluidez en partidas.</div>
-              <div><strong style="color: #e4e6ee;">Multitarea estable (24):</strong> reparte mejor el tiempo entre el
-                juego y apps abiertas como Discord, navegador o OBS.</div>
+        <div class="panel" data-adv-tab="perf">
+          <div class="panel-head"
+            style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div>
+              <span class="eyebrow">CPU · Frame-time</span>
+              <h3>CPU y respuesta en primer plano</h3>
             </div>
-
-            <div class="btn-row" style="align-items: center; margin-top: 12px; gap: 10px;">
-              <span class="muted" style="margin: 0; white-space: nowrap;">Win32PrioritySeparation:</span>
-              <select id="sel-adv-prio-sep" class="prio-select" style="width: auto; min-width: 230px;">
-                <option value="2">Estándar Windows (2)</option>
-                <option value="38">Juegos / Primer plano (38)</option>
-                <option value="24">Multitarea estable (24)</option>
-              </select>
-            </div>
-
-            <div class="btn-row">
-              <button type="button" id="btn-adv-apply-cpu" class="btn btn-white">Aplicar ajustes CPU</button>
+            <div style="display:flex; gap:8px;">
               <button type="button" id="btn-adv-restore-cpu" class="btn btn-ghost">Restaurar</button>
+              <button type="button" id="btn-adv-apply-cpu" class="btn btn-white">Aplicar</button>
             </div>
-            <p id="adv-cpu-status" class="status-msg"></p>
           </div>
+          <p class="panel-sub">Evita que Windows duerma núcleos en pleno juego y prioriza la ventana activa.</p>
 
-          <!-- 3. Inicio rápido y reparación de Windows -->
-          <div class="card">
-            <span class="eyebrow">Sistema · Estabilidad</span>
-            <h3>Inicio rápido y reparación</h3>
-            <p class="muted">Controla cómo se apaga Windows y repara archivos dañados si un juego o el sistema se cierra
-              solo.</p>
-
-            <label class="toggle-row">
-              <div class="toggle-text">
-                <strong>Inicio rápido de Windows</strong>
-                <span>Guarda parte del sistema en disco al apagar para encender antes. Desactívalo si notas errores
-                  acumulados tras días sin reiniciar o si usas doble arranque con Linux.</span>
-              </div>
-              <input type="checkbox" id="chk-adv-fast-startup" />
-              <span class="switch"></span>
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <strong>Desactivar Core Parking (AC)</strong>
+              <span>Mantiene todos los núcleos disponibles para estabilizar el frame-time.</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="chk-adv-core-parking" />
+              <span class="slider"></span>
             </label>
-
-            <div class="toggle-stack" style="margin-top: 12px;">
-              <div class="toggle-row">
-                <div class="toggle-text">
-                  <strong>SFC · Reparar archivos del sistema</strong>
-                  <span>Revisa y corrige archivos base de Windows corruptos (como DLLs o componentes de DirectX). No
-                    borra tus datos.</span>
-                </div>
-                <button type="button" id="btn-adv-sfc" class="btn btn-ghost">Ejecutar</button>
-              </div>
-
-              <div class="toggle-row">
-                <div class="toggle-text">
-                  <strong>DISM · Reparar imagen de Windows</strong>
-                  <span>Repara el almacén oficial del que SFC saca los archivos sanos. Úsalo si SFC encuentra errores
-                    que no logra arreglar.</span>
-                </div>
-                <button type="button" id="btn-adv-dism" class="btn btn-ghost">Ejecutar</button>
-              </div>
-            </div>
-
-            <p class="muted" style="margin: 10px 0 0; font-size: 12px;">
-              Los botones abren una consola para ver el progreso real (tardan entre 3 y 10 minutos y requieren
-              administrador).
-            </p>
-            <p id="adv-repair-status" class="status-msg"></p>
           </div>
 
-          <!-- 4. Timer Resolution (solo en memoria) -->
-          <div class="card">
-            <span class="eyebrow">Latencia · Solo RAM</span>
-            <h3>Temporizador de alta precisión</h3>
-            <p class="muted">Reduce la espera mínima del reloj de Windows mientras juegas. Solo dura mientras Opti Taim
-              esté abierto y no modifica el sistema.</p>
-
-            <div class="specs-strip" style="grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 12px;">
-              <div class="spec-item">
-                <span class="spec-label">Resolución actual</span>
-                <span id="adv-timer-current" class="spec-val">-- ms</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">Estado</span>
-                <span id="adv-timer-badge" class="spec-val">Por defecto</span>
-              </div>
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <strong>Frecuencia mínima 100% (AC)</strong>
+              <span>Evita bajadas bruscas de reloj al jugar (solo enchufado).</span>
             </div>
+            <label class="switch">
+              <input type="checkbox" id="chk-adv-cpu-clock" />
+              <span class="slider"></span>
+            </label>
+          </div>
 
-            <label class="toggle-row">
-              <div class="toggle-text">
-                <strong>Activar alta precisión</strong>
-                <span>Solicita una resolución fija de 1.0 ms o 0.5 ms en memoria.</span>
-              </div>
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <strong>Prioridad de ventana activa (Win32PrioritySeparation)</strong>
+              <span>Define cuánta CPU recibe el juego frente a apps en segundo plano.</span>
+            </div>
+            <select id="sel-adv-prio-sep" class="prio-select" style="min-width:230px;">
+              <option value="2">Estándar Windows (2)</option>
+              <option value="24">Multitarea estable (24)</option>
+              <option value="38">Juegos / Primer plano (38)</option>
+            </select>
+          </div>
+
+          <details class="dash-profile-details" style="margin-top:8px;">
+            <summary>¿Qué significa cada opción?</summary>
+            <p><strong>Estándar Windows (2):</strong> valor de fábrica para uso diario. <strong>Multitarea estable
+                (24):</strong> equilibra juego + Discord/OBS. <strong>Juegos / Primer plano (38):</strong> da más
+              prioridad de CPU a la ventana activa.</p>
+          </details>
+          <p id="adv-cpu-status" class="status-note" style="margin-top:8px;"></p>
+        </div>
+
+        <div class="panel" data-adv-tab="perf">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">Latencia · Solo RAM</span>
+              <h3>Temporizador de alta precisión</h3>
+            </div>
+          </div>
+          <p class="panel-sub">Solo dura mientras Opti Taim esté abierto y se revierte solo al cerrar.</p>
+
+          <div class="specs-strip" style="margin:14px 0 10px;">
+            <div class="spec-item">
+              <span class="spec-label">Resolución actual</span>
+              <span id="adv-timer-current" class="spec-val">-- ms</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Estado</span>
+              <span id="adv-timer-badge" class="spec-val">Por defecto</span>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <strong>Activar alta precisión</strong>
+              <span>Reduce la espera mínima del reloj de Windows mientras juegas.</span>
+            </div>
+            <label class="switch">
               <input type="checkbox" id="chk-adv-timer" />
-              <span class="switch"></span>
+              <span class="slider"></span>
             </label>
+          </div>
 
-            <div class="btn-row" style="align-items: center; margin-top: 10px; gap: 10px;">
-              <span class="muted" style="margin: 0; white-space: nowrap;">Objetivo:</span>
-              <select id="sel-adv-timer-target" class="prio-select" style="width: auto; min-width: 150px;">
-                <option value="1.0" selected>1.0 ms (estable)</option>
-                <option value="0.5">0.5 ms (mínimo)</option>
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <strong>Objetivo de resolución</strong>
+              <span>1.0 ms es estable; 0.5 ms es el modo competitivo.</span>
+            </div>
+            <select id="sel-adv-timer-target" class="prio-select">
+              <option value="1.0">1.0 ms (estable)</option>
+              <option value="0.5">0.5 ms (competitivo)</option>
+            </select>
+          </div>
+          <p id="adv-timer-status" class="status-note" style="margin-top:8px;"></p>
+        </div>
+
+        <!-- TAB 3: Red y discos -->
+        <div class="panel" data-adv-tab="net">
+          <div class="panel-head"
+            style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div>
+              <span class="eyebrow">Red · Diagnóstico en vivo</span>
+              <h3>Estabilidad de conexión (Jitter y pérdida)</h3>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="sel-adv-net-target" class="prio-select">
+                <option value="1.1.1.1">Cloudflare (1.1.1.1)</option>
+                <option value="8.8.8.8">Google (8.8.8.8)</option>
+                <option value="9.9.9.9">Quad9 (9.9.9.9)</option>
               </select>
+              <button type="button" id="btn-adv-net-test" class="btn btn-white">Probar red (~10s)</button>
             </div>
-            <p id="adv-timer-status" class="status-msg"></p>
           </div>
+          <p class="panel-sub">Envía 10 paquetes para saber si el lag viene de tu conexión o de la PC.</p>
 
-          <!-- 6. Test de Jitter y pérdida de paquetes -->
-          <div class="card full-width">
-            <div class="table-header" style="margin-bottom: 12px;">
-              <div>
-                <span class="eyebrow">Red · Diagnóstico en vivo</span>
-                <h3>Estabilidad de conexión (Jitter y pérdida)</h3>
-                <p class="muted" style="margin-bottom: 0;">Envía 10 paquetes rápidos para saber si el lag viene de tu
-                  red o del rendimiento de la PC.</p>
-              </div>
-              <div class="btn-row" style="margin: 0; align-items: center;">
-                <select id="sel-adv-net-target" class="prio-select" style="width: auto; min-width: 140px;">
-                  <option value="1.1.1.1" selected>Cloudflare (1.1.1.1)</option>
-                  <option value="8.8.8.8">Google (8.8.8.8)</option>
-                  <option value="9.9.9.9">Quad9 (9.9.9.9)</option>
-                </select>
-                <button type="button" id="btn-adv-net-test" class="btn btn-white">Probar red (~10s)</button>
-              </div>
+          <div class="specs-strip" style="margin:14px 0 8px;">
+            <div class="spec-item">
+              <span class="spec-label">Ping promedio</span>
+              <span id="adv-net-avg" class="spec-val">-- ms</span>
             </div>
-
-            <div class="specs-strip" style="margin-bottom: 10px;">
-              <div class="spec-item">
-                <span class="spec-label">Ping promedio</span>
-                <span id="adv-net-avg" class="spec-val">-- ms</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">Mín / Máx</span>
-                <span id="adv-net-minmax" class="spec-val">-- / --</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">Jitter (variación)</span>
-                <span id="adv-net-jitter" class="spec-val">-- ms</span>
-              </div>
-              <div class="spec-item">
-                <span class="spec-label">Pérdida</span>
-                <span id="adv-net-loss" class="spec-val">--%</span>
-              </div>
+            <div class="spec-item">
+              <span class="spec-label">Mín / Máx</span>
+              <span id="adv-net-minmax" class="spec-val">-- / --</span>
             </div>
-
-            <p id="adv-net-status" class="status-msg"></p>
+            <div class="spec-item">
+              <span class="spec-label">Jitter (variación)</span>
+              <span id="adv-net-jitter" class="spec-val">-- ms</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Pérdida</span>
+              <span id="adv-net-loss" class="spec-val">--%</span>
+            </div>
           </div>
+          <p id="adv-net-status" class="status-note"></p>
+        </div>
 
-          <!-- 7. Energía PCIe (ASPM) -->
-          <div class="card">
-            <span class="eyebrow">Hardware · GPU y SSD</span>
-            <h3>Energía del bus PCIe</h3>
-            <p class="muted">Evita que Windows ponga en ahorro la tarjeta gráfica o el SSD NVMe mientras juegas (solo
-              enchufado).</p>
-
-            <label class="toggle-row">
-              <div class="toggle-text">
-                <strong>Desactivar ahorro PCIe (AC)</strong>
-                <span>Ayuda a prevenir micro-pausas al pasar de reposo a carga.</span>
-              </div>
+        <div class="panel" data-adv-tab="net">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">Hardware · GPU y SSD</span>
+              <h3>Energía del bus PCIe</h3>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <strong>Desactivar ahorro PCIe (AC)</strong>
+              <span>Evita micro-pausas al pasar la gráfica o el SSD de reposo a carga.</span>
+            </div>
+            <label class="switch">
               <input type="checkbox" id="chk-adv-pcie-off" />
-              <span class="switch"></span>
+              <span class="slider"></span>
             </label>
-            <p id="adv-pcie-status" class="status-msg"></p>
+          </div>
+          <p id="adv-pcie-status" class="status-note" style="margin-top:8px;"></p>
+        </div>
+
+        <div class="panel" data-adv-tab="net">
+          <div class="panel-head"
+            style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div>
+              <span class="eyebrow">Almacenamiento · Solo SSD</span>
+              <h3>Optimizar SSD (Re-TRIM)</h3>
+            </div>
+            <button type="button" id="btn-adv-retrim" class="btn btn-white">Ejecutar Re-TRIM en C:</button>
+          </div>
+          <p class="panel-sub">Avisa al SSD qué espacio quedó libre tras borrar juegos para mantener cargas rápidas, sin
+            borrar datos ni desfragmentar.</p>
+          <details class="dash-profile-details" style="margin-top:6px;">
+            <summary>¿Para qué discos se usa y cada cuánto?</summary>
+            <p><strong>Solo SSD (SATA o NVMe).</strong> No aplica a discos mecánicos (HDD). Úsalo 1 vez al mes o después
+              de desinstalar juegos o liberar varios GB.</p>
+          </details>
+          <p id="adv-retrim-status" class="status-note" style="margin-top:8px;"></p>
+        </div>
+
+        <!-- TAB 4: Reparación -->
+        <div class="panel" data-adv-tab="repair">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">Sistema · Estabilidad</span>
+              <h3>Inicio rápido y reparación</h3>
+            </div>
+          </div>
+          <p class="panel-sub">Controla cómo se apaga Windows y repara archivos dañados si un juego o el sistema se
+            cierra solo.</p>
+
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <strong>Inicio rápido de Windows</strong>
+              <span>Guarda parte del sistema en disco al apagar. Desactívalo si notas errores tras días sin reiniciar o
+                usas doble arranque con Linux.</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="chk-adv-fast-startup" />
+              <span class="slider"></span>
+            </label>
           </div>
 
-          <!-- 8. Re-TRIM seguro para SSD -->
-          <div class="card">
-            <span class="eyebrow">Almacenamiento · Solo SSD</span>
-            <h3>Optimizar SSD (Re-TRIM)</h3>
-            <p class="muted">Cuando borras juegos o archivos pesados, Windows no siempre avisa al instante al disco qué
-              espacio quedó libre. Re-TRIM envía ese aviso para mantener escrituras y cargas rápidas sin borrar datos ni
-              desfragmentar.</p>
-
-            <div
-              style="margin: 10px 0 12px; padding: 10px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); font-size: 12px; line-height: 1.5; color: #a1a6b3;">
-              <div><strong style="color: #e4e6ee;">¿Para qué discos?</strong> Solo <strong>SSD</strong> (SATA o NVMe).
-                No aplica a discos mecánicos (HDD).</div>
-              <div><strong style="color: #e4e6ee;">¿Cada cuánto usarlo?</strong> 1 vez al mes o después de desinstalar
-                juegos o liberar varios GB.</div>
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <strong>SFC · Reparar archivos del sistema</strong>
+              <span>Revisa y corrige archivos base de Windows corruptos. No borra tus datos (tarda 3–10 min).</span>
             </div>
-
-            <div class="btn-row">
-              <button type="button" id="btn-adv-retrim" class="btn btn-white">Ejecutar Re-TRIM en C:</button>
-            </div>
-            <p id="adv-retrim-status" class="status-msg"></p>
+            <button type="button" id="btn-adv-sfc" class="btn btn-ghost">Ejecutar</button>
           </div>
+
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <strong>DISM · Reparar imagen de Windows</strong>
+              <span>Repara el almacén oficial de Windows si SFC no logra corregir algún archivo.</span>
+            </div>
+            <button type="button" id="btn-adv-dism" class="btn btn-ghost">Ejecutar</button>
+          </div>
+          <p id="adv-repair-status" class="status-note" style="margin-top:8px;"></p>
         </div>
       </section>
 
@@ -819,6 +832,12 @@
 
       <!-- VISTA: Rendimiento -->
       <section id="view-performance" class="view">
+        <div class="subtabs-bar" role="tablist" aria-label="Categorías de Rendimiento">
+          <button type="button" class="subtab-btn is-active" data-perf-tab-btn="gaming">Gaming</button>
+          <button type="button" class="subtab-btn" data-perf-tab-btn="system">Sistema</button>
+          <button type="button" class="subtab-btn" data-perf-tab-btn="net">Red y DNS</button>
+          <button type="button" class="subtab-btn" data-perf-tab-btn="safety">Seguridad</button>
+        </div>
         <div class="perf-grid">
           <!-- 1. Punto de restauración -->
           <div class="card full-width">
