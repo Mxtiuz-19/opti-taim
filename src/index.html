@@ -50,7 +50,7 @@
             <path d="M12 2v10" />
             <path d="M18.4 6.6a9 9 0 1 1-12.77.04" />
           </svg>
-          <span>Inicio</span>
+          <span>Arranque</span>
         </button>
 
         <button type="button" class="nav-btn" data-view="advanced">
@@ -111,6 +111,12 @@
         <span class="topbar-sep">/</span>
         <span id="topbar-page-title" class="topbar-page-title">Resumen</span>
       </div>
+
+      <div id="topbar-profile-pill" class="live-pill profile-pill-readonly" aria-live="polite">
+        <span class="profile-pill-dot"></span>
+        <span id="topbar-profile-text">Sin perfil</span>
+      </div>
+
       <div class="topbar-status">
         <button type="button" id="topbar-live-pill" class="live-pill no-drag" title="Ir a Juegos">
           <span class="live-dot"></span>
@@ -150,7 +156,7 @@
               </svg>
               <div class="ring-center">
                 <span id="hero-score">--</span>
-                <small>Optimizado</small>
+                <small id="hero-score-label">Bueno</small>
               </div>
             </div>
 
@@ -162,70 +168,106 @@
 
           <div class="hero-actions">
             <button type="button" id="btn-go-processes" class="btn btn-ghost">Ver procesos</button>
-            <button type="button" id="btn-quick-scan" class="btn btn-white">Optimizar</button>
+            <button type="button" id="btn-quick-scan" class="btn btn-white">Ver 3 mejoras</button>
           </div>
         </div>
 
-        <div class="card profile-hub">
-          <div class="profile-hub-head">
+        <div class="dash-profiles-card">
+          <div class="dash-profiles-head">
             <div>
-              <span class="eyebrow">Perfil del sistema</span>
+              <span class="eyebrow">Perfiles del sistema</span>
               <h3>Elige cómo quieres usar tu PC</h3>
             </div>
-            <span id="dash-profile-status" class="profile-status-pill">Sin perfil aplicado</span>
+            <div class="dash-profile-tools">
+              <button type="button" id="btn-profile-changes" class="btn btn-ghost">Ver cambios</button>
+              <button type="button" id="btn-profile-restore" class="btn btn-ghost" disabled>Restaurar anterior</button>
+            </div>
           </div>
 
-          <div class="profile-hub-grid">
-            <button type="button" class="profile-option" data-dash-profile="normal">
-              <div class="profile-option-top">
-                <span class="profile-title-wrap">
-                  <svg class="profile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 8v4l2.5 2.5" />
-                  </svg>
-                  <strong>Normal</strong>
-                </span>
-                <span class="profile-tag">Fábrica</span>
-              </div>
-              <span class="profile-desc">Windows y juegos en valores de fábrica, silencioso y fresco.</span>
-            </button>
+          <p id="dash-profile-status" class="dash-profile-status">
+            Los cambios se pueden revertir en cualquier momento con Restaurar anterior.
+          </p>
 
-            <button type="button" class="profile-option" data-dash-profile="gaming">
-              <div class="profile-option-top">
-                <span class="profile-title-wrap">
-                  <svg class="profile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  </svg>
-                  <strong>Gaming seguro</strong>
+          <div class="dash-profiles-grid">
+            <div class="dash-profile-item" data-dash-card="normal">
+              <button type="button" class="dash-profile-btn" data-dash-profile="normal">
+                <span class="dash-profile-top">
+                  <span class="dash-profile-title">Normal</span>
+                  <span class="dash-profile-check" aria-hidden="true">✓</span>
                 </span>
-                <span class="profile-tag">Recomendado</span>
-              </div>
-              <span class="profile-desc">Más fluidez (prioridad juegos, PCIe, 1.0 ms, UWP Off) sin tocar servicios ni
-                Defender.</span>
-            </button>
+                <span class="dash-profile-desc">
+                  Uso diario silencioso y fresco. Sin mejoras extra en juegos.
+                </span>
+              </button>
+              <details class="dash-profile-details">
+                <summary>Ver detalles</summary>
+                <p>Plan Equilibrado, CPU y PCIe en valores de fábrica, temporizador estándar, MPO/HAGS y servicios de
+                  Windows sin cambios.</p>
+              </details>
+            </div>
 
-            <button type="button" class="profile-option" data-dash-profile="competitive">
-              <div class="profile-option-top">
-                <span class="profile-title-wrap">
-                  <svg class="profile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                  </svg>
-                  <strong>Competitivo</strong>
+            <div class="dash-profile-item" data-dash-card="gaming">
+              <button type="button" class="dash-profile-btn" data-dash-profile="gaming">
+                <span class="dash-profile-top">
+                  <span class="dash-profile-title">Gaming seguro</span>
+                  <span class="profile-tag">Recomendado</span>
+                  <span class="dash-profile-check" aria-hidden="true">✓</span>
                 </span>
-                <span class="profile-tag">Máximo FPS</span>
-              </div>
-              <span class="profile-desc">Todo lo seguro al máximo: CPU 100%, MPO/HAGS, 0.5 ms, auto-Standby y 14
-                servicios.</span>
-            </button>
+                <span class="dash-profile-desc">
+                  Más fluidez en juegos con consumo moderado. No desactiva servicios ni Defender.
+                </span>
+              </button>
+              <details class="dash-profile-details">
+                <summary>Ver detalles</summary>
+                <p>Plan Alto rendimiento, prioridad de juegos y CPU en primer plano (38), sin core parking, PCIe sin
+                  ahorro, temporizador 1.0 ms, apps UWP en segundo plano desactivadas y limpieza de Standby.</p>
+              </details>
+            </div>
+
+            <div class="dash-profile-item" data-dash-card="competitive">
+              <button type="button" class="dash-profile-btn" data-dash-profile="competitive">
+                <span class="dash-profile-top">
+                  <span class="dash-profile-title">Competitivo</span>
+                  <span class="profile-tag profile-tag-warn">Más consumo</span>
+                  <span class="dash-profile-check" aria-hidden="true">✓</span>
+                </span>
+                <span class="dash-profile-desc">
+                  Máximo rendimiento. Más temperatura y consumo, desactiva 14 servicios de Windows.
+                </span>
+              </button>
+              <details class="dash-profile-details">
+                <summary>Ver detalles</summary>
+                <p>CPU al 100% estable, temporizador 0.5 ms, MPO desactivado, HAGS activo, límite de CPU en Defender,
+                  FSO desactivado, auto-Standby (85%) y 14 servicios en segundo plano detenidos. <strong>Nota:</strong>
+                  MPO/HAGS pueden pedir reinicio y detener servicios puede afectar funciones poco usadas de Windows.</p>
+              </details>
+            </div>
+          </div>
+
+          <div id="dash-changes-panel" class="dash-changes-panel hidden">
+            <div class="dash-changes-head">
+              <strong>Qué modifica cada perfil</strong>
+              <button type="button" id="btn-close-changes" class="btn btn-ghost">Cerrar</button>
+            </div>
+            <ul class="dash-changes-list">
+              <li><strong>Normal:</strong> restaura plan Equilibrado, reloj de CPU, energía PCIe, temporizador, MPO/HAGS
+                y ajustes de juegos a valores de Windows.</li>
+              <li><strong>Gaming seguro:</strong> activa Alto rendimiento, prioridad de juegos, PCIe sin ahorro,
+                temporizador 1.0 ms, limita apps UWP y limpia RAM en espera. Sin riesgo sobre servicios ni antivirus.
+              </li>
+              <li><strong>Competitivo:</strong> todo lo de Gaming seguro más reloj de CPU al 100%, temporizador 0.5 ms,
+                MPO desactivado, HAGS activo, FSO desactivado, límite de CPU en Defender, auto-Standby (85%) y 14
+                servicios detenidos.</li>
+            </ul>
           </div>
         </div>
 
         <div class="stats-grid">
           <div class="stat-card">
-            <div class="stat-label">CPU</div>
+            <div class="stat-head">
+              <div class="stat-label">CPU</div>
+              <span class="stat-period">últimos 60 s</span>
+            </div>
             <div class="stat-value"><span id="cpu-percent">0</span><small>%</small></div>
             <div class="chart-wrap">
               <canvas id="cpu-chart" class="mini-chart"></canvas>
@@ -234,7 +276,10 @@
           </div>
 
           <div class="stat-card">
-            <div class="stat-label">RAM</div>
+            <div class="stat-head">
+              <div class="stat-label">RAM</div>
+              <span class="stat-period">últimos 60 s</span>
+            </div>
             <div class="stat-value"><span id="ram-percent">0</span><small>%</small></div>
             <div class="chart-wrap">
               <canvas id="ram-chart" class="mini-chart"></canvas>
@@ -243,17 +288,18 @@
           </div>
 
           <div class="stat-card disk-card">
+            <div class="stat-head">
+              <div class="stat-label">Disco</div>
+              <span class="stat-period">Espacio usado</span>
+            </div>
             <div class="disk-top">
-              <div>
-                <div class="stat-label">Disco</div>
-                <div class="stat-value"><span id="disk-percent">0</span><small>%</small></div>
-              </div>
+              <div class="stat-value"><span id="disk-percent">0</span><small>% usado</small></div>
               <svg class="disk-ring" viewBox="0 0 64 64">
                 <circle class="disk-ring-bg" cx="32" cy="32" r="25" />
                 <circle id="disk-ring-fill" class="disk-ring-fill" cx="32" cy="32" r="25" />
               </svg>
             </div>
-            <div id="disk-detail" class="stat-meta">0 GB libres</div>
+            <div id="disk-detail" class="stat-meta">0 GB usados · 0 GB libres</div>
           </div>
         </div>
 

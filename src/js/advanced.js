@@ -571,14 +571,29 @@
 
   const statusEl = document.getElementById("dash-profile-status");
   const buttons = document.querySelectorAll("[data-dash-profile]");
+  const changesBtn = document.getElementById("btn-profile-changes");
+  const closeChangesBtn = document.getElementById("btn-close-changes");
+  const changesPanel = document.getElementById("dash-changes-panel");
+  const restoreBtn = document.getElementById("btn-profile-restore");
+
   const PROFILE_KEY = "opti_active_profile";
+  const BACKUP_KEY = "opti_profile_backup";
 
   if (!buttons.length) return;
 
   function markActive(id) {
     buttons.forEach((b) => {
-      b.classList.toggle("is-active", b.dataset.dashProfile === id);
+      b.classList.toggle("is-active", !!id && b.dataset.dashProfile === id);
     });
+    const pillText = document.getElementById("topbar-profile-text");
+    if (pillText) {
+      const names = {
+        normal: "Normal",
+        gaming: "Gaming seguro",
+        competitive: "Competitivo",
+      };
+      pillText.textContent = names[id] || "Sin perfil";
+    }
   }
 
   function setStatus(msg, color = "#86efac") {
@@ -587,18 +602,131 @@
     statusEl.style.color = color;
   }
 
-  const saved = localStorage.getItem(PROFILE_KEY);
-  if (saved) {
-    markActive(saved);
-    const names = { normal: "Normal", gaming: "Gaming seguro", competitive: "Competitivo" };
-    if (names[saved]) setStatus(`Perfil activo: ${names[saved]}`, "#cbd5e1");
+  function readBackup() {
+    try {
+      const raw = localStorage.getItem(BACKUP_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function syncRestoreBtn() {
+    if (!restoreBtn) return;
+    restoreBtn.disabled = !readBackup();
+  }
+
+  async function captureSnapshot() {
+    const [cpu, pcieOff, timer, tweaks] = await Promise.all([
+      invoke("get_cpu_tuning_state").catch(() => null),
+      invoke("get_pcie_aspm_off").catch(() => false),
+      invoke("get_timer_resolution_state").catch(() => null),
+      invoke("get_tweaks_state").catch(() => null),
+    ]);
+
+    return {
+      savedAt: Date.now(),
+      profile: localStorage.getItem(PROFILE_KEY) || "",
+      powerPlan: tweaks?.high_power ? "high" : "balanced",
+      cpu: {
+        prioritySeparation: Number(cpu?.priority_separation || 2),
+        disableCoreParking: !!cpu?.core_parking_off,
+        stableCpuClock: Number(cpu?.min_cpu_pct || 5) >= 100,
+      },
+      pcieOff: !!pcieOff,
+      timer: {
+        enable: !!timer?.active,
+        targetMs: Number(timer?.current_ms || 1.0) <= 0.6 ? 0.5 : 1.0,
+      },
+      mpoHags: {
+        disableMpo: !!tweaks?.disable_mpo,
+        enableHags: !!tweaks?.enable_hags,
+      },
+      tournament: {
+        game_priority: !!tweaks?.low_latency,
+        low_latency: !!tweaks?.low_latency,
+        safe_services: !!tweaks?.safe_services,
+        disable_printing: !!tweaks?.disable_print,
+      },
+      extras: {
+        disableBgApps: !!tweaks?.bg_apps_off,
+        disablePowerThrottling: !!tweaks?.power_throttling_off,
+        disableTransparency: !!tweaks?.transparency_off,
+        limitDefenderCpu: !!tweaks?.defender_cap,
+        disableFso: !!tweaks?.fso_off,
+      },
+      autoStandby: localStorage.getItem("opti_auto_standby") || "0",
+      standbyThreshold: localStorage.getItem("opti_standby_threshold") || "85",
+    };
+  }
+
+  async function restoreSnapshot() {
+    const snap = readBackup();
+    if (!snap) {
+      setStatus("No hay una configuración anterior guardada.", "#fbbf24");
+      syncRestoreBtn();
+      return;
+    }
+
+    buttons.forEach((b) => (b.disabled = true));
+    if (restoreBtn) restoreBtn.disabled = true;
+    setStatus("Restaurando configuración anterior...", "#cbd5e1");
+
+    try {
+      await invoke("set_power_plan", { plan: snap.powerPlan || "balanced" });
+      await invoke("apply_cpu_tuning", snap.cpu);
+      await invoke("set_pcie_aspm_off", { disableSaving: !!snap.pcieOff });
+      await invoke("set_timer_resolution", snap.timer);
+      await invoke("apply_mpo_hags", snap.mpoHags);
+
+      if (snap.tournament.safe_services || snap.tournament.low_latency || snap.tournament.disable_printing) {
+        await invoke("apply_tournament_tweaks", { options: snap.tournament });
+      } else {
+        await invoke("restore_tournament_defaults");
+      }
+
+      if (
+        snap.extras.disableBgApps ||
+        snap.extras.disablePowerThrottling ||
+        snap.extras.disableTransparency ||
+        snap.extras.limitDefenderCpu ||
+        snap.extras.disableFso
+      ) {
+        await invoke("apply_extra_gaming_tweaks", snap.extras);
+      } else {
+        await invoke("restore_extra_gaming_tweaks");
+      }
+
+      localStorage.setItem("opti_auto_standby", snap.autoStandby);
+      localStorage.setItem("opti_standby_threshold", snap.standbyThreshold);
+
+      if (snap.profile) {
+        localStorage.setItem(PROFILE_KEY, snap.profile);
+        markActive(snap.profile);
+      } else {
+        localStorage.removeItem(PROFILE_KEY);
+        markActive("");
+      }
+
+      localStorage.removeItem(BACKUP_KEY);
+      setStatus("Configuración anterior restaurada.");
+    } catch (err) {
+      setStatus(`Error al restaurar: ${err}`, "#fbbf24");
+    } finally {
+      buttons.forEach((b) => (b.disabled = false));
+      syncRestoreBtn();
+    }
   }
 
   async function applyProfile(id) {
     buttons.forEach((b) => (b.disabled = true));
-    setStatus("Aplicando perfil...", "#cbd5e1");
+    if (restoreBtn) restoreBtn.disabled = true;
+    setStatus("Guardando respaldo y aplicando perfil...", "#cbd5e1");
 
     try {
+      const backup = await captureSnapshot();
+      localStorage.setItem(BACKUP_KEY, JSON.stringify(backup));
+
       if (id === "normal") {
         await invoke("set_power_plan", { plan: "balanced" });
         await invoke("apply_cpu_tuning", {
@@ -612,7 +740,7 @@
         await invoke("restore_tournament_defaults");
         await invoke("restore_extra_gaming_tweaks");
         localStorage.setItem("opti_auto_standby", "0");
-        setStatus("Perfil Normal aplicado (valores de fábrica de Windows).");
+        setStatus("Normal aplicado. Puedes volver atrás con Restaurar anterior.");
       } else if (id === "gaming") {
         await invoke("set_power_plan", { plan: "high" });
         await invoke("apply_cpu_tuning", {
@@ -637,9 +765,13 @@
           limitDefenderCpu: false,
           disableFso: false,
         });
-        await invoke("purge_standby_list");
+
+        const mem = await invoke("get_memory_breakdown").catch(() => null);
+        if (mem && mem.used_percent >= 65) {
+          await invoke("purge_standby_list");
+        }
         localStorage.setItem("opti_auto_standby", "0");
-        setStatus("Perfil Gaming seguro aplicado (equilibrio entre fluidez y estabilidad).");
+        setStatus("Gaming seguro aplicado. Puedes volver atrás con Restaurar anterior.");
       } else if (id === "competitive") {
         await invoke("set_power_plan", { plan: "high" });
         await invoke("apply_cpu_tuning", {
@@ -665,24 +797,37 @@
           limitDefenderCpu: true,
           disableFso: true,
         });
-        await invoke("purge_standby_list");
+
+        const mem = await invoke("get_memory_breakdown").catch(() => null);
+        if (mem && mem.used_percent >= 65) {
+          await invoke("purge_standby_list");
+        }
         localStorage.setItem("opti_auto_standby", "1");
         localStorage.setItem("opti_standby_threshold", "85");
-        setStatus("Perfil Competitivo aplicado. Reinicia si cambiaste MPO/HAGS por primera vez.");
+        setStatus("Competitivo aplicado. Reinicia si cambiaste MPO/HAGS por primera vez.");
       }
 
       localStorage.setItem(PROFILE_KEY, id);
       markActive(id);
-
-      // Refresca el estado en Avanzado y Rendimiento si están abiertos
-      document.querySelector('[data-view="advanced"]')?.click();
-      document.querySelector('[data-view="dashboard"]')?.click();
     } catch (err) {
       setStatus(`Error: ${err}`, "#fbbf24");
     } finally {
       buttons.forEach((b) => (b.disabled = false));
+      syncRestoreBtn();
     }
   }
+
+  const saved = localStorage.getItem(PROFILE_KEY);
+  if (saved) markActive(saved);
+  syncRestoreBtn();
+
+  changesBtn?.addEventListener("click", () => {
+    changesPanel?.classList.toggle("hidden");
+  });
+  closeChangesBtn?.addEventListener("click", () => {
+    changesPanel?.classList.add("hidden");
+  });
+  restoreBtn?.addEventListener("click", restoreSnapshot);
 
   buttons.forEach((btn) => {
     btn.addEventListener("click", () => applyProfile(btn.dataset.dashProfile));

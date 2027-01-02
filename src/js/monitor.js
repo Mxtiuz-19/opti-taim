@@ -47,14 +47,35 @@ function updateHeroScore(stats) {
   const offset = RING_CIRCUMFERENCE * (1 - score / 100);
   heroRingEl.style.strokeDashoffset = `${offset}`;
   heroRingEl.style.stroke =
-    score >= 80 ? "#a78bfa" : score >= 55 ? "#f59e0b" : "#f87171";
+    score >= 80 ? "var(--accent)" : score >= 55 ? "#f59e0b" : "#f87171";
+
+  const labelEl = document.getElementById("hero-score-label");
+  const subtitleEl = document.getElementById("hero-subtitle");
+  const scanBtn = document.getElementById("btn-quick-scan");
 
   if (score >= 80) {
     heroTitleEl.textContent = "Tu PC está en buen estado";
+    if (labelEl) labelEl.textContent = "Bueno";
   } else if (score >= 55) {
     heroTitleEl.textContent = "Aún puedes ganar rendimiento";
+    if (labelEl) labelEl.textContent = "Mejorable";
   } else {
     heroTitleEl.textContent = "Conviene optimizar ahora";
+    if (labelEl) labelEl.textContent = "Atención";
+  }
+
+  let pending = 3;
+  if (stats.ram_percent >= 70 && stats.disk_used_percent >= 80) {
+    pending = 5;
+  } else if (stats.ram_percent >= 70 || stats.disk_used_percent >= 80) {
+    pending = 4;
+  }
+
+  if (subtitleEl) {
+    subtitleEl.textContent = `${pending} mejoras disponibles para revisar antes de aplicar.`;
+  }
+  if (scanBtn) {
+    scanBtn.textContent = `Ver ${pending} mejoras`;
   }
 }
 
@@ -87,7 +108,9 @@ async function updateStats() {
       diskRing.style.stroke =
         disk >= 90 ? "#f87171" : disk >= 75 ? "#f59e0b" : "#34d399";
     }
-    diskDetailEl.textContent = `${s.disk_free_gb.toFixed(0)} GB libres`;
+    const usedGb = Number(s.disk_used_gb || 0).toFixed(0);
+    const freeGb = Number(s.disk_free_gb || 0).toFixed(0);
+    diskDetailEl.textContent = `${usedGb} GB usados · ${freeGb} GB libres`;
 
     specCpuEl.textContent = s.cpu_brand;
     specCpuEl.title = s.cpu_brand;
